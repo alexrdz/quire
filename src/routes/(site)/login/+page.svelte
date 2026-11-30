@@ -470,97 +470,122 @@
 	}
 
 	:global(.login-card-shell) {
-		border-color: var(--glass-border);
+		background-color: var(--bg-surface);
+		border-color: var(--hairline-strong);
+		border-radius: 4px;
 	}
 
 	.login-brand {
-		font-size: var(--text-small);
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
 		letter-spacing: var(--tracking-display);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
+		color: var(--highlight);
 	}
 
 	.login-title {
-		font-size: var(--text-heading);
-		font-weight: var(--weight-heavy);
-		color: #ffffff;
+		font-family: var(--font-display);
+		font-size: var(--text-title);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-tight);
+		color: var(--paper);
 		letter-spacing: var(--tracking-snug);
+		text-align: center;
 	}
 
 	.login-subtext {
 		font-size: var(--text-body);
 		text-align: center;
+		color: var(--ink-muted);
 	}
 
 	:global(.role-tabs) {
-		background: rgba(0, 0, 0, 0.45);
-		border: 1px solid var(--glass-border);
-		border-radius: var(--radius-md);
-		padding-block: var(--space-3xs);
-		padding-inline: var(--space-3xs);
+		background: var(--bg-void);
+		border: 1px solid var(--hairline);
+		border-radius: 4px;
+		padding-block: var(--space-4xs);
+		padding-inline: var(--space-4xs);
 	}
 
 	.role-tab {
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-xs);
-		border-radius: var(--radius-sm);
-		border: none;
+		border-radius: 2px;
+		border: 1px solid transparent;
 		background: transparent;
 		color: var(--ink-muted);
-		font-size: var(--text-small);
-		font-weight: var(--weight-semibold);
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
 		cursor: pointer;
-		transition: background-color 0.15s ease, color 0.15s ease;
+		transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+	}
+
+	.role-tab:hover {
+		color: var(--paper);
 	}
 
 	.role-tab.is-active {
-		background: rgba(1, 255, 195, 0.14);
+		background: var(--bg-elevated);
+		border-color: var(--highlight-border);
 		color: var(--highlight);
 	}
 
 	:global(.login-error-box) {
-		background: rgba(255, 42, 109, 0.15);
-		border-color: var(--support);
-		color: #ffffff;
+		background: var(--support-soft);
+		border-color: var(--support-border);
+		color: var(--paper);
 		font-size: var(--text-small);
 	}
 
 	:global(.login-success-box) {
-		background: rgba(1, 255, 195, 0.12);
-		border-color: var(--highlight);
-		color: #ffffff;
+		background: var(--highlight-soft);
+		border-color: var(--highlight-border);
+		color: var(--paper);
 		font-size: var(--text-small);
 	}
 
 	.login-label {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
-		color: #e4e4e7;
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--ink-muted);
 	}
 
 	.forgot-password-link {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
 		color: var(--highlight);
 		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	.login-input {
 		inline-size: 100%;
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-s);
-		background: rgba(0, 0, 0, 0.5);
-		border: 1px solid var(--glass-border);
-		border-radius: var(--radius-md);
-		color: #ffffff;
+		background: var(--bg-void);
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
+		color: var(--paper);
 		font-size: var(--text-body);
+	}
+
+	.login-input:focus {
+		outline: none;
+		border-color: var(--highlight);
 	}
 
 	.slug-input-group {
 		display: flex;
 		align-items: stretch;
-		background: rgba(0, 0, 0, 0.5);
-		border: 1px solid var(--glass-border);
-		border-radius: var(--radius-md);
+		background: var(--bg-void);
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
 		overflow: hidden;
 	}
 
@@ -574,8 +599,8 @@
 		padding-inline-start: var(--space-s);
 		padding-inline-end: var(--space-compact);
 		color: var(--ink-muted);
-		background: rgba(255, 255, 255, 0.04);
-		border-inline-end: 1px solid var(--glass-border);
+		background: rgba(244, 245, 247, 0.04);
+		border-inline-end: 1px solid var(--hairline);
 		font-size: var(--text-small);
 	}
 
@@ -586,7 +611,7 @@
 		padding-inline: var(--space-xs);
 		background: transparent;
 		border: none;
-		color: #ffffff;
+		color: var(--paper);
 		font-size: var(--text-body);
 	}
 
@@ -607,24 +632,24 @@
 	.slug-suggestions-label {
 		font-size: var(--text-meta);
 		font-weight: var(--weight-semibold);
-		color: #e4e4e7;
+		color: var(--paper);
 	}
 
 	.slug-suggestion-btn {
 		padding-block: var(--space-3xs);
 		padding-inline: var(--space-xs);
-		border-radius: 9999px;
-		border: 1px solid rgba(1, 255, 195, 0.35);
-		background: rgba(1, 255, 195, 0.1);
+		border-radius: 4px;
+		border: 1px solid var(--highlight-border);
+		background: var(--highlight-soft);
 		color: var(--highlight);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
+		font-weight: var(--weight-medium);
 		cursor: pointer;
 		transition: background-color 0.15s ease, border-color 0.15s ease;
 	}
 
 	.slug-suggestion-btn:hover {
-		background: rgba(1, 255, 195, 0.22);
+		background: var(--highlight-hover);
 		border-color: var(--highlight);
 	}
 
@@ -635,18 +660,18 @@
 		align-items: center;
 		justify-content: center;
 		gap: var(--space-xs);
-		background: #ffffff;
-		color: #090710;
+		background: var(--paper);
+		color: var(--ink);
 		border: none;
-		border-radius: var(--radius-md);
+		border-radius: 4px;
 		font-size: var(--text-ui);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		cursor: pointer;
 		transition: background-color 0.15s ease;
 	}
 
 	.google-auth-btn:hover {
-		background: #e4e4e7;
+		background: var(--highlight);
 	}
 
 	.google-icon {
@@ -659,19 +684,19 @@
 		align-items: center;
 		padding-block: var(--space-compact);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #e4e4e7;
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--ink-muted);
+		border: 1px solid var(--hairline);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
 		text-decoration: none;
-		transition: background-color 0.15s ease, color 0.15s ease;
+		transition: border-color 0.15s ease, color 0.15s ease;
 	}
 
 	.btn-back-link:hover {
-		background: rgba(255, 255, 255, 0.1);
-		color: #ffffff;
+		border-color: var(--hairline-strong);
+		color: var(--paper);
 	}
 
 	.btn-band-submit {
@@ -681,26 +706,30 @@
 		justify-content: center;
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-m);
-		border-radius: 8px;
-		background: var(--support);
-		color: #ffffff;
-		border: 1px solid rgba(255, 42, 109, 0.5);
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
+		border: 1px solid var(--paper);
 		font-size: var(--text-ui);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		cursor: pointer;
-		box-shadow: 0 0 20px rgba(255, 42, 109, 0.35);
-		transition: transform 0.15s ease, box-shadow 0.15s ease;
+		transition: background-color 0.15s ease, border-color 0.15s ease;
 	}
 
-	.btn-band-submit:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 0 26px rgba(255, 42, 109, 0.6);
+	.btn-band-submit:hover:not(:disabled) {
+		background: var(--highlight);
+		border-color: var(--highlight);
+	}
+
+	.btn-band-submit:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
 	}
 
 	:global(.toggle-cluster) {
 		font-size: var(--text-small);
 		padding-block-start: var(--space-sm);
-		border-block-start: 1px solid var(--glass-border);
+		border-block-start: 1px solid var(--hairline);
 	}
 
 	.toggle-action-btn {
@@ -709,27 +738,29 @@
 		cursor: pointer;
 		font-weight: var(--weight-semibold);
 		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	:global(.petition-panel) {
-		border-color: rgba(5, 217, 232, 0.35);
+		border-color: var(--highlight-border);
 	}
 
 	.petition-title {
 		font-size: var(--text-small);
 		font-weight: var(--weight-bold);
-		color: #ffffff;
+		color: var(--paper);
 	}
 
 	.btn-petition-toggle {
 		padding-block: var(--space-3xs);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(5, 217, 232, 0.12);
-		border: 1px solid rgba(5, 217, 232, 0.35);
-		color: var(--accent);
+		border-radius: 4px;
+		background: var(--highlight-soft);
+		border: 1px solid var(--highlight-border);
+		color: var(--highlight);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		cursor: pointer;
 	}
 
@@ -737,16 +768,17 @@
 		inline-size: 100%;
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-s);
-		border-radius: 8px;
-		background: rgba(1, 255, 195, 0.14);
-		border: 1px solid rgba(1, 255, 195, 0.45);
+		border-radius: 4px;
+		background: var(--highlight-soft);
+		border: 1px solid var(--highlight-border);
 		color: var(--highlight);
+		font-family: var(--font-mono);
 		font-size: var(--text-small);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		cursor: pointer;
 	}
 
 	.btn-petition-submit:hover {
-		background: rgba(1, 255, 195, 0.24);
+		background: var(--highlight-hover);
 	}
 </style>

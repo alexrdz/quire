@@ -205,8 +205,8 @@
 	}
 
 	.photo-editor-btn-danger:hover:not(:disabled) {
-		background: rgba(255, 42, 109, 0.2);
-		color: #ffffff;
-		border-color: rgba(255, 42, 109, 0.45);
+		background: var(--support-soft);
+		color: var(--support);
+		border-color: var(--support-border);
 	}
 </style>

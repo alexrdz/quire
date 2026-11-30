@@ -32,15 +32,12 @@ describe('public copy after the Venmo pivot', () => {
 		}
 	});
 
-	it('home works with Venmo: tips land in the artist\'s Venmo, no cut, Quire brings the people', () => {
+	it('home works with Venmo: tips land in the artist\'s Venmo, no cut, never touches money', () => {
 		const body = pages.home();
-		expect(body).toContain('Your Venmo QR collects tips.');
-		expect(body).toContain('Quire brings the people too.');
-		expect(body).toMatch(/Tips Straight to Your Venmo/);
+		expect(body).toMatch(/Opens Venmo, zero cut/);
 		expect(body).toMatch(/Quire takes no cut/);
-		expect(body).toMatch(/Quire never touches the money/);
-		expect(body).toContain('More Than a Venmo Sign');
-		expect(body).toContain('Just a Venmo QR / Link in Bio');
+		expect(body).toMatch(/never touches the money/);
+		expect(body).toMatch(/tips go straight to your Venmo/i);
 		// Venmo itself is never knocked as a payment method, and Quire never claims to track payments.
 		expect(body).not.toMatch(/clinical bank app/i);
 		expect(body).not.toMatch(/Dumped Venmo/i);

@@ -592,24 +592,24 @@
 	}
 
 	:global(.recorder-frame-box) {
-		border: 1px dashed var(--border-subtle, rgba(255, 255, 255, 0.15));
-		background: rgba(9, 7, 16, 0.55);
+		border: 1px dashed var(--hairline-strong);
+		background: rgba(9, 10, 13, 0.65);
 	}
 
 	:global(.recorder-active-box),
 	:global(.recorder-preview-box) {
-		border: 1px solid var(--accent, #05d9e8);
-		background: #090710;
+		border: 1px solid var(--accent, var(--highlight));
+		background: var(--bg-void);
 	}
 
 	:global(.recorder-error-box) {
-		border: 1px solid var(--color-error, #ff2a6d);
-		background: rgba(255, 42, 109, 0.1);
+		border: 1px solid var(--support-border);
+		background: var(--support-soft);
 		margin-block-end: var(--space-xs);
 	}
 
 	.error-text {
-		color: var(--color-error, #ff2a6d);
+		color: var(--support);
 		font-size: var(--text-small);
 	}
 
@@ -679,8 +679,7 @@
 		inline-size: 10px;
 		block-size: 10px;
 		border-radius: 50%;
-		background: #ff2a6d;
-		box-shadow: 0 0 8px #ff2a6d;
+		background: var(--support);
 		animation: pulse-dot 1s infinite alternate ease-in-out;
 	}
 
@@ -717,7 +716,7 @@
 
 	.recording-progress-fill {
 		block-size: 100%;
-		background: #ff2a6d;
+		background: var(--support);
 		transition: inline-size 0.25s linear;
 	}
 
@@ -727,27 +726,25 @@
 		gap: var(--space-xs);
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-md);
-		border-radius: 24px;
-		background: #ff2a6d;
-		color: #ffffff;
+		border-radius: 4px;
+		background: var(--support);
+		color: var(--ink);
 		border: none;
 		font-size: var(--text-small);
 		font-weight: var(--weight-bold);
 		cursor: pointer;
-		box-shadow: 0 4px 12px rgba(255, 42, 109, 0.4);
-		transition: transform 0.15s ease, background-color 0.15s ease;
+		transition: opacity 0.15s ease;
 	}
 
 	.btn-record-trigger:hover {
-		background: #ff4785;
-		transform: scale(1.02);
+		opacity: 0.9;
 	}
 
 	.record-symbol {
-		inline-size: 12px;
-		block-size: 12px;
+		inline-size: 10px;
+		block-size: 10px;
 		border-radius: 50%;
-		background: #ffffff;
+		background: var(--ink);
 	}
 
 	.btn-stop-trigger {
@@ -756,26 +753,25 @@
 		gap: var(--space-xs);
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-md);
-		border-radius: 24px;
-		background: #ffffff;
-		color: #090710;
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
 		border: none;
 		font-size: var(--text-small);
 		font-weight: var(--weight-bold);
 		cursor: pointer;
-		box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);
-		transition: transform 0.15s ease;
+		transition: background-color 0.15s ease;
 	}
 
 	.btn-stop-trigger:hover {
-		transform: scale(1.02);
+		background: var(--highlight);
 	}
 
 	.stop-symbol {
-		inline-size: 12px;
-		block-size: 12px;
+		inline-size: 10px;
+		block-size: 10px;
 		border-radius: 2px;
-		background: #ff2a6d;
+		background: var(--support);
 	}
 
 	.btn-action-subtle {

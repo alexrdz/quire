@@ -190,8 +190,8 @@
 		padding-block: var(--space-s);
 		padding-inline: var(--space-s);
 		border-radius: 12px;
-		background: rgba(1, 255, 195, 0.1);
-		box-shadow: inset 0 0 0 1px rgba(1, 255, 195, 0.45);
+		background: var(--highlight-soft);
+		box-shadow: inset 0 0 0 1px var(--highlight-border);
 	}
 
 	.stamped-check {

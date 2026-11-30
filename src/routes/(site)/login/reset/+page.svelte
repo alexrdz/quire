@@ -136,19 +136,25 @@
 	}
 
 	:global(.reset-card-shell) {
-		border-color: var(--glass-border);
+		background-color: var(--bg-surface);
+		border-color: var(--hairline-strong);
+		border-radius: 4px;
 	}
 
 	.reset-brand {
-		font-size: var(--text-small);
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
 		letter-spacing: var(--tracking-display);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
+		color: var(--highlight);
 	}
 
 	.reset-title {
-		font-size: var(--text-heading);
-		font-weight: var(--weight-heavy);
-		color: #ffffff;
+		font-family: var(--font-display);
+		font-size: var(--text-title);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-tight);
+		color: var(--paper);
 		letter-spacing: var(--tracking-snug);
 		text-align: center;
 	}
@@ -156,19 +162,20 @@
 	.reset-subtext {
 		font-size: var(--text-body);
 		text-align: center;
+		color: var(--ink-muted);
 	}
 
 	:global(.reset-error-box) {
-		background: rgba(255, 42, 109, 0.15);
-		border-color: var(--support);
-		color: #ffffff;
+		background: var(--support-soft);
+		border-color: var(--support-border);
+		color: var(--paper);
 		font-size: var(--text-small);
 	}
 
 	:global(.reset-success-box) {
-		background: rgba(1, 255, 195, 0.12);
-		border-color: var(--highlight);
-		color: #ffffff;
+		background: var(--highlight-soft);
+		border-color: var(--highlight-border);
+		color: var(--paper);
 		font-size: var(--text-ui);
 	}
 
@@ -181,23 +188,32 @@
 		font-size: var(--text-small);
 		font-weight: var(--weight-semibold);
 		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	.reset-label {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
-		color: #e4e4e7;
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--ink-muted);
 	}
 
 	.reset-input {
 		inline-size: 100%;
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-s);
-		background: rgba(0, 0, 0, 0.5);
-		border: 1px solid var(--glass-border);
-		border-radius: var(--radius-md);
-		color: #ffffff;
+		background: var(--bg-void);
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
+		color: var(--paper);
 		font-size: var(--text-body);
+	}
+
+	.reset-input:focus {
+		outline: none;
+		border-color: var(--highlight);
 	}
 
 	.btn-back-link {
@@ -205,19 +221,19 @@
 		align-items: center;
 		padding-block: var(--space-compact);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #e4e4e7;
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--ink-muted);
+		border: 1px solid var(--hairline);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
 		text-decoration: none;
-		transition: background-color 0.15s ease, color 0.15s ease;
+		transition: border-color 0.15s ease, color 0.15s ease;
 	}
 
 	.btn-back-link:hover {
-		background: rgba(255, 255, 255, 0.1);
-		color: #ffffff;
+		border-color: var(--hairline-strong);
+		color: var(--paper);
 	}
 
 	.btn-reset-submit {
@@ -227,24 +243,28 @@
 		justify-content: center;
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-m);
-		border-radius: 8px;
-		background: var(--support);
-		color: #ffffff;
-		border: 1px solid rgba(255, 42, 109, 0.5);
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
+		border: 1px solid var(--paper);
 		font-size: var(--text-ui);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		cursor: pointer;
-		box-shadow: 0 0 20px rgba(255, 42, 109, 0.35);
-		transition: transform 0.15s ease, box-shadow 0.15s ease;
+		transition: background-color 0.15s ease, border-color 0.15s ease;
 	}
 
-	.btn-reset-submit:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 0 26px rgba(255, 42, 109, 0.6);
+	.btn-reset-submit:hover:not(:disabled) {
+		background: var(--highlight);
+		border-color: var(--highlight);
+	}
+
+	.btn-reset-submit:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
 	}
 
 	:global(.reset-footer-links) {
 		padding-block-start: var(--space-sm);
-		border-block-start: 1px solid var(--glass-border);
+		border-block-start: 1px solid var(--hairline);
 	}
 </style>

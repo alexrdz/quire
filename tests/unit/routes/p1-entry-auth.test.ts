@@ -79,10 +79,10 @@ describe('P1 Landing Page', () => {
 		const res = render(LandingPage);
 		expect(res.html).not.toContain('href="/demo"');
 		expect(res.html).toContain('href="/login?mode=signup"');
-		expect(res.html).toContain('Claim Band Zine');
-		expect(res.html).toContain('Claim Your Tour Zine');
-		expect(res.html).toContain('Create Your Free Zine');
-		expect(res.html).toContain('Artist Sign In');
+		expect(res.html).toContain('Start a Zine');
+		expect(res.html).toContain('Publish Your First Show');
+		expect(res.html).toContain('Claim Your Artist Handle');
+		expect(res.html).toContain('Sign In');
 		expect(res.html).toContain('href="/i/neon-velvet-brooklyn-2026-10-12"');
 		expect(res.html).toContain('href="/a/the-neon-velvet"');
 	});

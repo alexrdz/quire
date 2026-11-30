@@ -122,8 +122,8 @@
 		position: fixed;
 		inset: 0;
 		z-index: 9999;
-		background-color: var(--bg-void, #090710);
-		color: var(--paper, #f4f4f0);
+		background-color: var(--bg-void);
+		color: var(--paper);
 		overflow-y: auto;
 	}
 
@@ -145,29 +145,31 @@
 	}
 
 	.qr-case-eyebrow {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		letter-spacing: var(--tracking-wide);
 		text-transform: uppercase;
-		color: var(--accent, #05d9e8);
+		color: var(--accent, var(--highlight));
 	}
 
 	.qr-case-close {
 		cursor: pointer;
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-s);
-		border-radius: 9999px;
-		background: rgba(255, 255, 255, 0.08);
-		border: 1px solid rgba(255, 255, 255, 0.24);
-		color: #ffffff;
+		border-radius: 4px;
+		background: rgba(244, 245, 247, 0.06);
+		border: 1px solid var(--hairline-strong);
+		color: var(--paper);
+		font-family: var(--font-mono);
 		font-size: var(--text-small);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		transition: background-color 0.15s ease, border-color 0.15s ease;
 	}
 
 	.qr-case-close:hover {
-		background: rgba(255, 255, 255, 0.16);
-		border-color: var(--accent, #05d9e8);
+		background: rgba(244, 245, 247, 0.12);
+		border-color: var(--accent, var(--highlight));
 	}
 
 	.qr-case-close-icon {
@@ -189,20 +191,21 @@
 
 	.qr-case-card {
 		background-color: #ffffff;
-		color: #090710;
-		border: 4px solid var(--accent, #05d9e8);
-		border-radius: 1.5rem;
+		color: var(--ink);
+		border: 3px solid var(--accent, var(--highlight));
+		border-radius: 12px;
 		padding-block: var(--space-m);
 		padding-inline: var(--space-m);
-		box-shadow: 0 0 48px rgba(5, 217, 232, 0.22);
+		box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
 	}
 
 	.qr-case-card-label {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-heavy);
+		font-weight: var(--weight-bold);
 		letter-spacing: var(--tracking-display);
 		text-transform: uppercase;
-		color: #090710;
+		color: var(--ink);
 		margin-block-end: var(--space-xs);
 	}
 
@@ -219,32 +222,35 @@
 	}
 
 	.qr-case-card-brand {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-heavy);
+		font-weight: var(--weight-bold);
 		letter-spacing: var(--tracking-display);
 		text-transform: uppercase;
-		color: #3a364a;
+		color: #3a3e47;
 		margin-block-start: var(--space-xs);
 	}
 
 	.qr-case-title {
-		font-size: var(--text-heading-sm);
-		font-weight: var(--weight-heavy);
+		font-family: var(--font-display);
+		font-size: var(--text-heading);
+		font-weight: var(--weight-regular);
 		line-height: var(--leading-tight);
-		color: #ffffff;
+		color: var(--paper);
 		letter-spacing: var(--tracking-snug);
 	}
 
 	.qr-case-subtitle {
 		font-size: var(--text-body);
-		color: #d4d2df;
+		color: var(--ink-muted);
 		max-inline-size: 42ch;
 	}
 
 	.qr-case-url {
+		font-family: var(--font-mono);
 		font-size: var(--text-small);
-		font-weight: var(--weight-semibold);
-		color: var(--accent, #05d9e8);
+		font-weight: var(--weight-medium);
+		color: var(--accent, var(--highlight));
 		word-break: break-all;
 	}
 
@@ -253,8 +259,9 @@
 		z-index: 1;
 		margin-block-end: 0;
 		text-align: center;
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
 		letter-spacing: var(--tracking-wide);
-		color: var(--ink-muted, #9e9bae);
+		color: var(--ink-muted);
 	}
 </style>

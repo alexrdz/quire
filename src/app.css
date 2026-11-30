@@ -1,4 +1,9 @@
-@layer base, layouts, components, sticker, bookbinder, utilities;
+@layer vendor, base, layouts, components, sticker, bookbinder, utilities;
+
+@import '@fontsource-variable/dm-sans/wght.css' layer(vendor);
+@import '@fontsource/ibm-plex-mono/latin-400.css' layer(vendor);
+@import '@fontsource/ibm-plex-mono/latin-500.css' layer(vendor);
+@import '@fontsource/ibm-plex-mono/latin-600.css' layer(vendor);
 
 @import './lib/styles/layers/base.css' layer(base);
 @import './lib/styles/layers/layouts.css' layer(layouts);

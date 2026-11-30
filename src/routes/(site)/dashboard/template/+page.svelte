@@ -10,7 +10,7 @@
 
 	let { data, form } = $props();
 
-	let accentColor = $state('#05D9E8');
+	let accentColor = $state('#4BD1E8');
 	let typePairing = $state('sans-serif');
 	let coverArtUrl = $state('');
 	let coverFilePreviewUrl = $state<string | null>(null);
@@ -25,7 +25,7 @@
 	const activeCoverPreview = $derived(coverFilePreviewUrl || coverArtUrl.trim());
 
 	$effect(() => {
-		accentColor = data.artist.accentColor || '#05D9E8';
+		accentColor = data.artist.accentColor || '#4BD1E8';
 		typePairing = data.artist.typePairing || 'sans-serif';
 		coverArtUrl = data.artist.coverArtUrl || '';
 		preset1 = data.tipPresets?.[0] ?? 3;
@@ -855,8 +855,8 @@
 	}
 
 	.contrast-pass {
-		background: rgba(1, 255, 195, 0.12);
-		border: 1px solid rgba(1, 255, 195, 0.35);
+		background: var(--highlight-soft);
+		border: 1px solid var(--highlight-border);
 		color: var(--highlight);
 	}
 
@@ -945,21 +945,20 @@
 		justify-content: center;
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-m);
-		border-radius: 8px;
-		background: var(--support);
-		color: #ffffff;
-		border: 1px solid rgba(255, 42, 109, 0.5);
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
+		border: 1px solid var(--paper);
 		font-size: var(--text-small);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		cursor: pointer;
 		inline-size: fit-content;
-		box-shadow: 0 0 20px rgba(255, 42, 109, 0.35);
-		transition: transform 0.15s ease, box-shadow 0.15s ease;
+		transition: background-color 0.15s ease, border-color 0.15s ease;
 	}
 
 	.btn-save-primary:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 0 26px rgba(255, 42, 109, 0.55);
+		background: var(--highlight);
+		border-color: var(--highlight);
 	}
 
 	.btn-action-primary {
@@ -969,19 +968,20 @@
 		gap: var(--space-compact);
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-s);
-		border-radius: 8px;
-		background: rgba(1, 255, 195, 0.14);
+		border-radius: 4px;
+		background: var(--highlight-soft);
 		color: var(--highlight);
-		border: 1px solid rgba(1, 255, 195, 0.4);
+		border: 1px solid var(--highlight-border);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		cursor: pointer;
 		transition: background-color 0.15s ease, border-color 0.15s ease;
 	}
 
 	.btn-action-primary:hover {
-		background: rgba(1, 255, 195, 0.22);
-		border-color: rgba(1, 255, 195, 0.7);
+		background: var(--highlight-hover);
+		border-color: var(--highlight-border-strong);
 	}
 
 	.btn-action-accent {
@@ -990,18 +990,19 @@
 		gap: var(--space-compact);
 		padding-block: var(--space-compact);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(5, 217, 232, 0.12);
-		color: var(--accent);
-		border: 1px solid rgba(5, 217, 232, 0.35);
+		border-radius: 4px;
+		background: var(--highlight-soft);
+		color: var(--highlight);
+		border: 1px solid var(--highlight-border);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		cursor: pointer;
 		transition: background-color 0.15s ease;
 	}
 
 	.btn-action-accent:hover {
-		background: rgba(5, 217, 232, 0.22);
+		background: var(--highlight-hover);
 	}
 
 	.btn-remove-row {
@@ -1010,20 +1011,20 @@
 		justify-content: center;
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #a1a1aa;
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--ink-muted);
+		border: 1px solid var(--hairline);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
 		cursor: pointer;
-		transition: background-color 0.15s ease, color 0.15s ease;
+		transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 	}
 
 	.btn-remove-row:hover {
-		background: rgba(255, 42, 109, 0.2);
-		color: #ffffff;
-		border-color: rgba(255, 42, 109, 0.5);
+		background: var(--support-soft);
+		color: var(--support);
+		border-color: var(--support-border);
 	}
 
 	.btn-order-page,
@@ -1033,53 +1034,48 @@
 		align-items: center;
 		padding-block: var(--space-compact);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #d4d4d8;
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--ink-muted);
+		border: 1px solid var(--hairline);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
 		cursor: pointer;
 		transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 	}
 
 	.btn-order-page:hover,
 	.btn-edit-page:hover {
-		background: rgba(5, 217, 232, 0.16);
-		color: var(--accent);
-		border-color: rgba(5, 217, 232, 0.45);
+		background: var(--highlight-soft);
+		color: var(--highlight);
+		border-color: var(--highlight-border);
 	}
 
 	.btn-remove-page:hover {
-		background: rgba(255, 42, 109, 0.2);
-		color: #ffffff;
-		border-color: rgba(255, 42, 109, 0.5);
+		background: var(--support-soft);
+		color: var(--support);
+		border-color: var(--support-border);
 	}
 
 	.meta-chip {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-3xs);
-		padding-block: var(--space-3xs);
+		padding-block: var(--space-4xs);
 		padding-inline: var(--space-2xs);
-		border-radius: 4px;
+		border-radius: 2px;
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		font-family: var(--font-mono);
 		letter-spacing: var(--tracking-label);
 		text-transform: uppercase;
 	}
 
-	.meta-chip.meta-highlight {
-		background: rgba(1, 255, 195, 0.12);
-		border: 1px solid rgba(1, 255, 195, 0.35);
-		color: var(--highlight);
-	}
-
+	.meta-chip.meta-highlight,
 	.meta-chip.meta-accent {
-		background: rgba(5, 217, 232, 0.12);
-		border: 1px solid rgba(5, 217, 232, 0.35);
-		color: var(--accent);
+		background: var(--highlight-soft);
+		border: 1px solid var(--highlight-border);
+		color: var(--highlight);
 	}
 
 	:global(.recurring-page-card) {

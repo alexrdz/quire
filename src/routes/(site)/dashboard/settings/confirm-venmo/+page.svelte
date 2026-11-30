@@ -21,7 +21,7 @@
 	<title>Confirm Venmo Change | Quire</title>
 </svelte:head>
 
-<div class="confirm-root" style="--accent: {data.artist.accentColor || '#05D9E8'};">
+<div class="confirm-root" style="--accent: {data.artist.accentColor || '#4BD1E8'};">
 	<ArtistTopNav artist={data.artist} activeTab="settings" />
 
 	<Container as="main" width="sm" padding="md" class="confirm-canvas">
@@ -111,13 +111,18 @@
 		justify-content: center;
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-m);
-		border-radius: 8px;
-		background: var(--support);
-		color: #ffffff;
-		border: 1px solid rgba(255, 42, 109, 0.5);
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
+		border: 1px solid var(--paper);
 		font-size: var(--text-small);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		cursor: pointer;
+	}
+
+	.btn-confirm:hover {
+		background: var(--highlight);
+		border-color: var(--highlight);
 	}
 
 	.btn-ghost {
