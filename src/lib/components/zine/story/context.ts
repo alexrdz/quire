@@ -44,11 +44,11 @@ export function initialsOf(name: string): string {
 	return letters.join('') || 'Q';
 }
 
-/** The Artist's type pairing for headings and the Cover title only; the UI is always the system font. */
+/** The Artist's type pairing for headings and the Cover title; the UI uses the studio sans. */
 export function headingFontFor(pairing: string | null | undefined): string {
-	if (pairing === 'serif') return 'var(--font-serif)';
 	if (pairing === 'mono') return 'var(--font-mono)';
-	return 'var(--story-font)';
+	if (pairing === 'serif') return 'var(--font-serif)';
+	return 'var(--font-display)';
 }
 
 /**

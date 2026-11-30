@@ -31,34 +31,43 @@
 		background: transparent;
 		border: 0;
 		padding: 0;
-		padding-block-end: var(--space-xs);
+		padding-block: var(--space-2xs) var(--space-xs);
+	}
+
+	:global(.tip-sheet .venmo-tip-title),
+	:global(.tip-sheet .venmo-tip-title + .venmo-tip-hint) {
+		/* Clear of the sheet's floating close button. */
+		padding-inline-end: calc(var(--control-size) + var(--space-xs));
 	}
 
 	:global(.tip-sheet .venmo-tip-title) {
-		/* Clear of the sheet's floating close button. */
-		padding-inline-end: calc(var(--control-size) + var(--space-2xs));
 		font-size: var(--text-heading-sm);
-		font-family: var(--story-heading-font, inherit);
+		font-family: var(--story-heading-font, var(--font-display));
+		font-weight: var(--weight-regular);
+		letter-spacing: var(--tracking-tight);
+		color: var(--paper);
 	}
 
 	:global(.tip-sheet .venmo-tip-hint),
 	:global(.tip-sheet .venmo-tip-label) {
-		color: #c4c0cc;
+		color: #b4b8c2;
 	}
 
-	/* The same pills as the Cover: solid --support, bold dark text (about 5.7:1). */
+	/* Crisp architectural studio tip buttons: solid --support with deep obsidian ink (~7.1:1). */
 	:global(.tip-sheet .venmo-tip-preset),
 	:global(.tip-sheet .venmo-tip-go) {
 		min-block-size: var(--control-size);
-		border: 0;
-		border-radius: 999px;
+		border: 1px solid transparent;
+		border-radius: 4px;
 		background: var(--support);
 		color: var(--bg-void);
-		font-weight: var(--weight-heavy);
+		font-weight: var(--weight-bold);
 	}
 
 	:global(.tip-sheet .venmo-tip-preset) {
+		font-family: var(--font-mono);
 		font-size: var(--text-body);
+		font-variant-numeric: tabular-nums;
 	}
 
 	:global(.tip-sheet .venmo-tip-preset:hover),
@@ -66,16 +75,16 @@
 	:global(.tip-sheet .venmo-tip-go:hover),
 	:global(.tip-sheet .venmo-tip-go:focus-visible) {
 		filter: brightness(1.08);
-		outline: 2px solid #ffffff;
+		outline: 2px solid var(--paper);
 		outline-offset: 2px;
 	}
 
-	/* No amount yet: not a faded pay button, but a quiet outline that says what it needs. */
+	/* No amount yet: quiet architectural outline that says what it needs. */
 	:global(.tip-sheet .venmo-tip-go[aria-disabled='true']) {
 		opacity: 1;
-		background: transparent;
-		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-		color: #ffffff;
+		background: var(--bg-elevated);
+		border-color: var(--hairline-strong);
+		color: var(--paper);
 		font-weight: var(--weight-semibold);
 		cursor: default;
 	}
@@ -84,6 +93,13 @@
 	:global(.tip-sheet .venmo-tip-input) {
 		appearance: textfield;
 		-moz-appearance: textfield;
+		min-block-size: var(--control-size);
+		border-radius: 4px;
+		background: var(--bg-void);
+		border: 1px solid var(--hairline-strong);
+		color: var(--paper);
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 	}
 
 	:global(.tip-sheet .venmo-tip-input::-webkit-inner-spin-button),
@@ -92,20 +108,13 @@
 		margin: 0;
 	}
 
-	/* A bad amount reads as an error: the field and the hint under it turn pink (about 8:1 on the sheet). */
+	/* A bad amount reads as an error in electric coral (passes AA on the dark sheet). */
 	:global(.tip-sheet .venmo-tip-input[aria-invalid='true']) {
 		border-color: var(--support);
 		box-shadow: 0 0 0 1px var(--support);
 	}
 
 	:global(.tip-sheet .venmo-tip-input[aria-invalid='true'] ~ .venmo-tip-hint) {
-		color: #ff8fb2;
-	}
-
-	:global(.tip-sheet .venmo-tip-input) {
-		min-block-size: var(--control-size);
-		border-radius: 12px;
-		background: rgba(255, 255, 255, 0.06);
-		border-color: rgba(255, 255, 255, 0.2);
+		color: #ff9c91;
 	}
 </style>

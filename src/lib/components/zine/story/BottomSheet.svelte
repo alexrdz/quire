@@ -130,8 +130,8 @@
 		padding: 0;
 		border: 0;
 		background: transparent;
-		color: #ffffff;
-		font-family: var(--story-font, system-ui, sans-serif);
+		color: var(--paper);
+		font-family: var(--story-font, var(--font-sans));
 	}
 
 	.bottom-sheet[open] {
@@ -142,18 +142,22 @@
 	}
 
 	.bottom-sheet::backdrop {
-		background: rgba(0, 0, 0, 0.6);
+		background: rgba(4, 5, 8, 0.74);
+		backdrop-filter: blur(4px);
 	}
 
 	.sheet {
+		position: relative;
 		inline-size: 100%;
-		max-inline-size: 480px;
+		max-inline-size: 460px;
 		max-block-size: 85dvh;
 		display: flex;
 		flex-direction: column;
-		background: #16131d;
-		border-start-start-radius: 20px;
-		border-start-end-radius: 20px;
+		background: var(--bg-surface);
+		border-block-start: 1px solid var(--hairline-strong);
+		border-inline: 1px solid var(--hairline);
+		border-start-start-radius: 10px;
+		border-start-end-radius: 10px;
 		padding-block-end: max(var(--space-s), env(safe-area-inset-bottom));
 		transform: translateY(var(--sheet-drag, 0));
 		transition: transform 200ms ease;
@@ -190,11 +194,11 @@
 
 	.sheet-handle {
 		display: block;
-		inline-size: 2.5rem;
-		block-size: 0.3125rem;
+		inline-size: 2.25rem;
+		block-size: 3px;
 		margin-inline: auto;
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.35);
+		border-radius: 2px;
+		background: rgba(244, 245, 247, 0.25);
 	}
 
 	.sheet-top {
@@ -203,11 +207,7 @@
 		justify-content: space-between;
 		gap: var(--space-xs);
 		min-block-size: var(--control-size);
-	}
-
-	/* Without a title the close button floats beside the content's own heading, instead of taking a row. */
-	.sheet {
-		position: relative;
+		padding-block: var(--space-3xs);
 	}
 
 	.sheet-top.is-bare {
@@ -215,13 +215,16 @@
 		z-index: 1;
 		inset-block-start: var(--space-s);
 		inset-inline-end: var(--space-s);
+		padding-block: 0;
 	}
 
 	.sheet-title {
 		margin: 0;
-		font-size: var(--text-body);
-		font-weight: var(--weight-bold);
-		color: #ffffff;
+		font-family: var(--story-heading-font, var(--font-display));
+		font-size: var(--text-heading-sm);
+		font-weight: var(--weight-regular);
+		letter-spacing: var(--tracking-tight);
+		color: var(--paper);
 	}
 
 	.sheet-close {
@@ -231,24 +234,28 @@
 		inline-size: var(--control-size);
 		block-size: var(--control-size);
 		margin-inline-start: auto;
-		border: 0;
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.1);
-		color: #ffffff;
+		border: 1px solid var(--hairline);
+		border-radius: 4px;
+		background: var(--bg-elevated);
+		color: var(--paper);
 		cursor: pointer;
 	}
 
+	.sheet-close:hover {
+		border-color: var(--hairline-strong);
+	}
+
 	.sheet-close:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--highlight);
 		outline-offset: 2px;
 	}
 
 	.sheet-close-icon {
-		inline-size: 1.25rem;
-		block-size: 1.25rem;
+		inline-size: 1.125rem;
+		block-size: 1.125rem;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 2;
+		stroke-width: 1.75;
 		stroke-linecap: round;
 	}
 

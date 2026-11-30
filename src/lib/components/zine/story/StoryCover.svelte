@@ -62,14 +62,15 @@
 			</div>
 		{/if}
 
-		<h1 id="story-cover-title" class="story-cover-title" tabindex="-1">{artist.displayName}</h1>
 		<p class="story-cover-meta">
 			<span>{issue.venue}</span>
-			<span aria-hidden="true">·</span>
+			<span class="story-cover-dot" aria-hidden="true">·</span>
 			<span>{issue.city}</span>
-			<span aria-hidden="true">·</span>
+			<span class="story-cover-dot" aria-hidden="true">·</span>
 			<time datetime={issue.date}>{formatIssueDate(issue.date, issue.timezone, 'long')}</time>
 		</p>
+
+		<h1 id="story-cover-title" class="story-cover-title" tabindex="-1">{artist.displayName}</h1>
 
 		{#if issue.coverNote}
 			<p class="story-cover-note">{issue.coverNote}</p>
@@ -80,8 +81,14 @@
 		{/if}
 
 		{#if showTips && artist.venmoUsername}
-			<!-- Tip-first (decision 4): each pill is the real Venmo button, one tap from the Cover. -->
+			<!-- Tip-first (decision 4): each button is the real Venmo link, one tap from the Cover. -->
 			<div class="story-cover-tips">
+				<div class="story-tips-head">
+					<span class="story-tips-kicker">Direct Tip · Venmo</span>
+					<button type="button" class="story-tip-other" aria-haspopup="dialog" onclick={() => nav.openTip()}>
+						Other amount
+					</button>
+				</div>
 				<TipPresetButtons
 					artistSlug={artist.slug}
 					artistName={artist.displayName}
@@ -93,13 +100,15 @@
 					class="story-cover-tip-pills"
 					label="Tip {artist.displayName} with Venmo"
 				/>
-				<button type="button" class="story-tip-other" aria-haspopup="dialog" onclick={() => nav.openTip()}>
-					Other amount
-				</button>
 			</div>
 		{/if}
 
-		<button type="button" class="story-open" onclick={() => nav.next()}>Open tonight's zine</button>
+		<button type="button" class="story-open" onclick={() => nav.next()}>
+			<span>Open tonight's zine</span>
+			<svg viewBox="0 0 24 24" aria-hidden="true" class="story-open-icon">
+				<path d="M5 12h14m-6-6 6 6-6 6" />
+			</svg>
+		</button>
 
 		<p class="story-cover-account">
 			{#if signedIn}
@@ -118,7 +127,7 @@
 		inset: 0;
 		overflow: hidden;
 		background: var(--bg-void);
-		color: #ffffff;
+		color: var(--paper);
 	}
 
 	/* The words scroll over the art when they are taller than the screen; the art stays put. */
@@ -138,18 +147,20 @@
 		inline-size: 100%;
 		block-size: 100%;
 		object-fit: cover;
+		filter: saturate(0.92) contrast(1.04);
 	}
 
-	/* The scrim: at least 62% black under every word, so white text passes AA over any art. */
+	/* Deep obsidian editorial scrim: 86% dark behind every word so text passes AA over any image. */
 	.story-cover-body {
 		position: relative;
 		margin-block-start: auto;
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-xs);
-		padding-block: var(--space-s) max(var(--space-m), env(safe-area-inset-bottom));
+		padding-block: var(--space-m) max(var(--space-s), env(safe-area-inset-bottom));
 		padding-inline: var(--space-s);
-		background-color: rgba(0, 0, 0, 0.62);
+		background-color: rgba(9, 10, 13, 0.88);
+		border-block-start: 1px solid rgba(244, 245, 247, 0.1);
 	}
 
 	.story-cover-body::before {
@@ -157,8 +168,8 @@
 		position: absolute;
 		inset-inline: 0;
 		inset-block-end: 100%;
-		block-size: 40dvh;
-		background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent);
+		block-size: 42dvh;
+		background: linear-gradient(to top, rgba(9, 10, 13, 0.88), rgba(9, 10, 13, 0.35) 50%, transparent);
 		pointer-events: none;
 	}
 
@@ -171,26 +182,49 @@
 	.story-badge {
 		padding-block: var(--space-4xs);
 		padding-inline: var(--space-2xs);
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.16);
+		border-radius: 2px;
+		border: 1px solid var(--hairline-strong);
+		background: var(--bg-elevated);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
-		color: #ffffff;
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--paper);
 	}
 
 	.story-badge-highlight {
-		background: var(--highlight);
-		color: var(--bg-void);
+		background: #10252c;
+		border-color: var(--highlight-border);
+		color: var(--highlight);
+	}
+
+	.story-cover-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3xs);
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: #d6dae2;
+	}
+
+	.story-cover-dot {
+		color: var(--highlight);
 	}
 
 	.story-cover-title {
 		margin: 0;
-		font-family: var(--story-heading-font, inherit);
+		font-family: var(--story-heading-font, var(--font-display));
 		font-size: var(--text-display);
-		font-weight: var(--weight-heavy);
-		line-height: 1.02;
-		letter-spacing: var(--tracking-snug);
-		color: #ffffff;
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-solid);
+		letter-spacing: var(--tracking-tight);
+		color: var(--paper);
 		overflow-wrap: anywhere;
 	}
 
@@ -198,55 +232,81 @@
 		outline: none;
 	}
 
-	.story-cover-meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-3xs);
-		margin: 0;
-		font-size: var(--text-ui);
-		font-weight: var(--weight-semibold);
-		color: #ffffff;
-	}
-
 	.story-cover-note {
 		margin: 0;
 		max-inline-size: 60ch;
-		font-size: var(--text-body);
+		padding-inline-start: var(--space-xs);
+		border-inline-start: 2px solid var(--highlight-border);
+		font-size: var(--text-ui);
 		line-height: var(--leading-body);
-		color: #ffffff;
+		color: #e4e7ed;
 	}
 
 	.story-cover-closed {
 		margin: 0;
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-xs);
-		border-radius: 12px;
-		background: var(--support-hover);
+		border-radius: 4px;
+		border: 1px solid var(--support-border);
+		background: #241414;
 		font-size: var(--text-small);
-		color: #ffffff;
+		color: var(--paper);
 	}
 
 	.story-cover-tips {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2xs);
-		padding-block-start: var(--space-3xs);
+		gap: var(--space-3xs);
+		margin-block-start: var(--space-3xs);
+		padding-block-start: var(--space-xs);
+		border-block-start: 1px solid var(--hairline);
 	}
 
-	/* The shared tip buttons, as --support pills. Dark text: about 5.7:1. */
+	.story-tips-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-xs);
+	}
+
+	.story-tips-kicker {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-wide);
+		text-transform: uppercase;
+		color: #c8cdd6;
+	}
+
+	.story-cover-tips :global(.story-cover-tip-pills) {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--space-2xs);
+	}
+
+	/* Architectural electric coral tip buttons matching TipSheet and BottomBar (~7.1:1 contrast). */
 	.story-cover-tips :global(.story-tip-pill) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
 		min-block-size: var(--control-size);
 		min-inline-size: var(--control-size);
 		padding-block: 0;
-		padding-inline: var(--space-s);
-		border: 0;
-		border-radius: 999px;
+		padding-inline: var(--space-xs);
+		border: 1px solid transparent;
+		border-radius: 4px;
 		background: var(--support);
 		color: var(--bg-void);
-		font-family: inherit;
-		font-size: var(--text-body);
-		font-weight: var(--weight-heavy);
+		font-family: var(--font-mono);
+		font-size: var(--text-ui);
+		font-weight: var(--weight-bold);
+		font-variant-numeric: tabular-nums;
+		text-decoration: none;
 		cursor: pointer;
+		transition: filter 150ms ease;
+	}
+
+	.story-cover-tips :global(.story-tip-pill:hover) {
+		filter: brightness(1.08);
 	}
 
 	.story-cover-tips :global(.venmo-tip-message) {
@@ -256,33 +316,63 @@
 	}
 
 	.story-tip-other {
-		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
 		min-block-size: var(--control-size);
 		min-inline-size: var(--control-size);
-		padding-inline: 0;
+		padding-inline: var(--space-3xs);
 		border: 0;
 		background: transparent;
-		color: #ffffff;
-		font-family: inherit;
-		font-size: var(--text-ui);
-		font-weight: var(--weight-semibold);
+		color: #d6dae2;
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
 		text-decoration: underline;
-		text-underline-offset: 0.2em;
+		text-decoration-color: var(--hairline-strong);
+		text-underline-offset: 0.25em;
 		cursor: pointer;
 	}
 
+	.story-tip-other:hover {
+		color: var(--highlight);
+	}
+
 	.story-open {
+		display: inline-flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-xs);
 		min-block-size: var(--control-size);
-		margin-block-start: var(--space-2xs);
-		padding-inline: var(--space-m);
+		margin-block-start: var(--space-3xs);
+		padding-inline: var(--space-s);
 		border: 0;
-		border-radius: 12px;
-		background: var(--accent);
-		color: var(--on-accent, #090710);
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
 		font-family: inherit;
-		font-size: var(--text-body);
+		font-size: var(--text-ui);
 		font-weight: var(--weight-bold);
+		letter-spacing: var(--tracking-normal);
 		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			transform 150ms ease;
+	}
+
+	.story-open:hover {
+		background: var(--highlight);
+	}
+
+	.story-open-icon {
+		inline-size: 1.125rem;
+		block-size: 1.125rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 
 	.story-cover-account {
@@ -293,24 +383,30 @@
 	.story-text-link {
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		min-block-size: var(--control-size);
-		padding-inline: var(--space-xs);
+		padding-inline: var(--space-s);
 		border: 0;
 		background: transparent;
-		color: #ffffff;
-		font-family: inherit;
-		font-size: var(--text-ui);
-		font-weight: var(--weight-semibold);
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+		color: #d0d4dc;
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-wide);
+		text-transform: uppercase;
+		text-decoration: none;
 		cursor: pointer;
+	}
+
+	.story-text-link:hover {
+		color: var(--highlight);
 	}
 
 	.story-cover-tips :global(.story-tip-pill:focus-visible),
 	.story-tip-other:focus-visible,
 	.story-open:focus-visible,
 	.story-text-link:focus-visible {
-		outline: 2px solid #ffffff;
+		outline: 2px solid var(--highlight);
 		outline-offset: 2px;
 	}
 </style>

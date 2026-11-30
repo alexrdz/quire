@@ -56,9 +56,11 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-2xs);
-		padding-block: var(--space-m) max(var(--space-xs), env(safe-area-inset-bottom));
-		padding-inline: var(--space-xs);
-		background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.35) 60%, transparent);
+		padding-block: var(--space-xs) max(var(--space-xs), env(safe-area-inset-bottom));
+		padding-inline: var(--space-s);
+		background: rgba(9, 10, 13, 0.94);
+		border-block-start: 1px solid var(--hairline);
+		backdrop-filter: blur(12px);
 	}
 
 	.story-pill {
@@ -69,57 +71,78 @@
 		min-block-size: var(--control-size);
 		min-inline-size: var(--control-size);
 		padding-inline: var(--space-s);
-		border: 0;
-		border-radius: 999px;
+		border: 1px solid transparent;
+		border-radius: 4px;
 		font-family: inherit;
-		font-size: var(--text-ui);
-		font-weight: var(--weight-bold);
-		line-height: 1;
+		font-size: var(--text-small);
+		font-weight: var(--weight-semibold);
+		line-height: var(--leading-solid);
 		cursor: pointer;
 		white-space: nowrap;
+		transition:
+			background-color 150ms ease,
+			border-color 150ms ease,
+			color 150ms ease;
 	}
 
 	.story-pill:focus-visible {
-		outline: 2px solid #ffffff;
+		outline: 2px solid var(--highlight);
 		outline-offset: 2px;
 	}
 
-	/* Dark text on --support: about 5.7:1 (white would be 3.5:1). */
+	/* Electric coral tip action with deep obsidian ink (~7.1:1 contrast). */
 	.story-tip {
 		background: var(--support);
 		color: var(--bg-void);
-		font-weight: var(--weight-heavy);
+		font-weight: var(--weight-bold);
 	}
 
-	/* A dark pill, so its white text passes AA over any photo behind the bar. */
+	.story-tip:hover {
+		filter: brightness(1.07);
+	}
+
+	/* Opaque studio graphite button so white text passes AA over any frame behind the dock. */
 	.story-wall {
-		background: rgba(22, 19, 29, 0.88);
-		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-		color: #ffffff;
+		background: var(--bg-elevated);
+		border-color: var(--hairline-strong);
+		color: var(--paper);
+	}
+
+	.story-wall:hover {
+		border-color: var(--highlight-border);
 	}
 
 	.story-count {
-		min-inline-size: 1.25rem;
+		min-inline-size: 1.35rem;
 		padding-inline: var(--space-3xs);
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.16);
+		border-radius: 2px;
+		background: #10252c;
+		color: var(--highlight);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		line-height: 1.5;
+		line-height: var(--leading-snug);
 		text-align: center;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.story-next {
 		margin-inline-start: auto;
-		background: var(--accent);
-		color: var(--on-accent, #090710);
+		background: var(--paper);
+		color: var(--ink);
+		font-weight: var(--weight-bold);
+	}
+
+	.story-next:hover {
+		background: var(--highlight);
+		color: var(--ink);
 	}
 
 	.story-bar-icon {
-		inline-size: 1.125rem;
-		block-size: 1.125rem;
+		inline-size: 1rem;
+		block-size: 1rem;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 2;
+		stroke-width: 1.75;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}

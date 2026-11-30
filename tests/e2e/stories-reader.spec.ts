@@ -644,7 +644,7 @@ test('the tip sheet title fits on one line at 390 px, and an empty or bad amount
 	await expect(panel.locator('.venmo-tip-input')).toHaveAttribute('aria-invalid', 'true');
 	await expect(panel.getByTestId('venmo-custom-hint')).toHaveText('Enter an amount from $2 to $500, with at most two decimal places.');
 	// It looks like an error, not like the help text it replaces.
-	await expect(panel.getByTestId('venmo-custom-hint')).toHaveCSS('color', 'rgb(255, 143, 178)');
+	await expect(panel.getByTestId('venmo-custom-hint')).toHaveCSS('color', 'rgb(255, 156, 145)');
 	await close();
 });
 
