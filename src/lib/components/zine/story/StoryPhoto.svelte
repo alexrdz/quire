@@ -50,7 +50,7 @@
 		inset: 0;
 		overflow: hidden;
 		background-color: var(--bg-void);
-		color: #ffffff;
+		color: var(--paper);
 	}
 
 	/* The stack and its words, centred between the header and the bottom bar; they
@@ -80,9 +80,10 @@
 		align-items: center;
 		justify-content: center;
 		min-block-size: 30dvh;
+		font-family: var(--font-display);
 		font-size: var(--text-title);
-		font-weight: var(--weight-heavy);
-		color: rgba(255, 255, 255, 0.18);
+		font-weight: var(--weight-regular);
+		color: rgba(244, 245, 247, 0.22);
 	}
 
 	.story-photo-text {
@@ -96,11 +97,12 @@
 
 	.story-photo-title {
 		margin: 0;
-		font-family: var(--story-heading-font, inherit);
-		font-size: var(--text-heading-sm);
-		font-weight: var(--weight-bold);
+		font-family: var(--story-heading-font, var(--font-display));
+		font-size: var(--text-heading);
+		font-weight: var(--weight-regular);
 		line-height: var(--leading-heading);
-		color: #ffffff;
+		letter-spacing: var(--tracking-tight);
+		color: var(--paper);
 		overflow-wrap: anywhere;
 	}
 
@@ -110,9 +112,9 @@
 
 	.story-photo-body {
 		margin: 0;
-		font-size: var(--text-body);
+		font-size: var(--text-ui);
 		line-height: var(--leading-body);
-		color: #ffffff;
+		color: #d6dae2;
 		overflow-wrap: anywhere;
 	}
 </style>

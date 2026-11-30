@@ -75,14 +75,12 @@
 		flex-direction: column;
 		gap: var(--space-2xs);
 		padding-block: max(var(--space-2xs), env(safe-area-inset-top)) var(--space-m);
-		padding-inline: var(--space-xs);
-		/* A scrim so the bars and the name read over any photo: at least 60% black
-		   under every word (AA for white text over any image), fading out only in
-		   the bottom padding, below the text. */
+		padding-inline: var(--space-s);
+		/* Obsidian scrim: at least 78% dark behind every word so text passes AA over any cover photo. */
 		background: linear-gradient(
 			to bottom,
-			rgba(0, 0, 0, 0.62),
-			rgba(0, 0, 0, 0.6) calc(100% - var(--space-m)),
+			rgba(9, 10, 13, 0.9),
+			rgba(9, 10, 13, 0.78) calc(100% - var(--space-m)),
 			transparent
 		);
 		pointer-events: none;
@@ -98,42 +96,45 @@
 
 	.story-progress-bar {
 		flex: 1 1 0;
-		block-size: 0.1875rem;
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.35);
+		block-size: 2px;
+		border-radius: 1px;
+		background: rgba(244, 245, 247, 0.24);
+		transition: background-color 180ms ease;
 	}
 
 	.story-progress-bar.is-done {
-		background: rgba(255, 255, 255, 0.92);
+		background: rgba(244, 245, 247, 0.85);
 	}
 
 	.story-progress-bar.is-current {
-		background: var(--accent);
-		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+		background: var(--highlight);
+		box-shadow: 0 0 8px rgba(75, 209, 232, 0.45);
 	}
 
 	.story-header-row {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2xs);
+		gap: var(--space-xs);
 	}
 
 	.story-avatar {
 		flex: none;
-		inline-size: 2rem;
-		block-size: 2rem;
-		border-radius: 999px;
+		inline-size: 2.125rem;
+		block-size: 2.125rem;
+		border-radius: 4px;
+		border: 1px solid var(--hairline-strong);
 		object-fit: cover;
-		background: #2a2633;
+		background: var(--bg-elevated);
 	}
 
 	.story-avatar-initials {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
 		font-weight: var(--weight-bold);
-		color: #ffffff;
+		color: var(--paper);
 	}
 
 	.story-header-text {
@@ -141,7 +142,7 @@
 		flex-direction: column;
 		min-inline-size: 0;
 		flex: 1 1 auto;
-		line-height: 1.25;
+		line-height: var(--leading-heading);
 	}
 
 	.story-header-name,
@@ -153,14 +154,17 @@
 	}
 
 	.story-header-name {
-		font-size: var(--text-ui);
-		font-weight: var(--weight-bold);
-		color: #ffffff;
+		font-size: var(--text-small);
+		font-weight: var(--weight-semibold);
+		color: var(--paper);
 	}
 
 	.story-header-meta {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		color: #ffffff;
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: #d6dae2;
 	}
 
 	.story-close {
@@ -170,23 +174,32 @@
 		justify-content: center;
 		inline-size: var(--control-size);
 		block-size: var(--control-size);
-		border-radius: 999px;
-		color: #ffffff;
+		border-radius: 4px;
+		border: 1px solid var(--hairline);
+		background: rgba(9, 10, 13, 0.72);
+		color: var(--paper);
 		pointer-events: auto;
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease;
+	}
+
+	.story-close:hover {
+		border-color: var(--hairline-strong);
+		background: rgba(24, 27, 34, 0.9);
 	}
 
 	.story-close:focus-visible {
-		outline: 2px solid #ffffff;
+		outline: 2px solid var(--highlight);
 		outline-offset: -2px;
 	}
 
 	.story-icon {
-		inline-size: 1.5rem;
-		block-size: 1.5rem;
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 2;
+		stroke-width: 1.75;
 		stroke-linecap: round;
-		filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 	}
 </style>

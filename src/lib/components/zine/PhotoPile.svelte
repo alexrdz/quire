@@ -248,6 +248,7 @@
 		inline-size: min(100%, 24rem, 48dvh);
 		aspect-ratio: 1 / 1.04;
 		margin-inline: auto;
+		margin-block-end: var(--space-xs);
 		/* Tossed photos leave sideways; clip them so the zine pager never gains a horizontal scrollbar. */
 		overflow-x: clip;
 	}
@@ -326,7 +327,7 @@
 	}
 
 	.polaroid-body:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--highlight);
 		outline-offset: 6px;
 	}
 
@@ -340,27 +341,14 @@
 		inset: 0;
 		padding-block: var(--space-xs) var(--space-2xs);
 		padding-inline: var(--space-xs);
-		background-color: var(--paper);
+		background-color: #edeff2;
 		color: var(--ink);
-		border-radius: var(--radius-sm);
+		border-radius: 3px;
 		box-shadow:
-			0 1px 2px rgba(0, 0, 0, 0.35),
-			0 0.75rem 1.75rem rgba(0, 0, 0, 0.45);
+			0 2px 4px rgba(0, 0, 0, 0.45),
+			0 18px 40px rgba(0, 0, 0, 0.65);
 		backface-visibility: hidden;
 		-webkit-backface-visibility: hidden;
-	}
-
-	.polaroid-body :global(.polaroid-front)::before {
-		content: '';
-		position: absolute;
-		inset-block-start: calc(var(--space-xs) * -0.6);
-		inset-inline-start: 50%;
-		inline-size: 22%;
-		block-size: var(--space-s);
-		background-color: var(--accent);
-		opacity: 0.55;
-		transform: translateX(-50%) rotate(-3deg);
-		z-index: 1;
 	}
 
 	.polaroid-body :global(.polaroid-back) {
@@ -371,13 +359,14 @@
 			to bottom,
 			transparent 0,
 			transparent calc(var(--space-m) - 1px),
-			rgba(9, 7, 16, 0.08) calc(var(--space-m) - 1px),
-			rgba(9, 7, 16, 0.08) var(--space-m)
+			rgba(9, 10, 13, 0.08) calc(var(--space-m) - 1px),
+			rgba(9, 10, 13, 0.08) var(--space-m)
 		);
 	}
 
 	.polaroid-body :global(.polaroid-photo) {
 		background-color: var(--ink-surface);
+		border-radius: 2px;
 	}
 
 	.polaroid-strip {
@@ -386,9 +375,9 @@
 		font-size: var(--text-meta);
 		letter-spacing: var(--tracking-wide);
 		text-transform: uppercase;
-		/* On the light polaroid paper: a dark ink, so the number and "Flip" pass AA
-		   (--ink-muted is a light grey made for the dark page). */
-		color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+		font-variant-numeric: tabular-nums;
+		/* Dark graphite ink on archival matte stock (~8.5:1 contrast). */
+		color: #3e424d;
 	}
 
 	.polaroid-hint {
@@ -401,6 +390,7 @@
 		font-size: var(--text-lead);
 		line-height: var(--leading-snug);
 		text-align: center;
+		color: var(--ink);
 		overflow-wrap: anywhere;
 	}
 
@@ -412,13 +402,14 @@
 		font-size: var(--text-small);
 		letter-spacing: var(--tracking-wide);
 		text-transform: uppercase;
-		color: var(--ink-muted);
+		color: #b4b8c2;
 	}
 
 	.pile-counter {
-		font-size: var(--text-small);
+		font-size: var(--text-meta);
 		letter-spacing: var(--tracking-wide);
-		color: var(--ink-muted);
+		font-variant-numeric: tabular-nums;
+		color: #b4b8c2;
 	}
 
 	.pile-btn {
@@ -426,33 +417,46 @@
 		min-inline-size: var(--control-size);
 		/* Tight enough that Back, Flip, the counter and Toss stay on one row at 320 px. */
 		padding-inline: var(--space-xs);
-		border: 1px solid var(--glass-border);
-		border-radius: var(--radius-full);
-		background-color: var(--glass-surface);
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
+		background-color: var(--bg-surface);
 		color: var(--paper);
 		font: inherit;
-		font-size: var(--text-ui);
+		font-size: var(--text-small);
 		font-weight: var(--weight-semibold);
 		cursor: pointer;
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease,
+			color 150ms ease;
 	}
 
 	.pile-btn:hover:not(:disabled) {
-		border-color: var(--glass-border-hover);
+		border-color: var(--highlight-border-strong);
+		background-color: var(--bg-elevated);
 	}
 
 	.pile-btn:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--highlight);
 		outline-offset: 2px;
 	}
 
 	.pile-btn:disabled {
-		opacity: 0.4;
+		opacity: 0.38;
 		cursor: default;
 	}
 
 	.pile-btn-primary {
-		border-color: var(--accent);
-		color: var(--accent);
+		border-color: var(--paper);
+		background-color: var(--paper);
+		color: var(--ink);
+		font-weight: var(--weight-bold);
+	}
+
+	.pile-btn-primary:hover:not(:disabled) {
+		border-color: var(--highlight);
+		background-color: var(--highlight);
+		color: var(--ink);
 	}
 
 	/* Reduced motion (B1-T35): no flying or spinning. A toss fades the top card out where

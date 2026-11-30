@@ -180,7 +180,7 @@
 		inset: 0;
 		overflow: hidden;
 		background: var(--bg-void);
-		color: #ffffff;
+		color: var(--paper);
 	}
 
 	/* Everything centred between the header and the bottom bar; long words scroll inside. */
@@ -193,27 +193,33 @@
 		justify-content: safe center;
 		align-items: center;
 		gap: var(--space-s);
+		overflow-x: hidden;
 		overflow-y: auto;
+		padding-block: var(--space-xs);
 		padding-inline: var(--space-m);
 	}
 
 	.story-audio-art {
-		inline-size: min(100%, 20rem, 42dvh);
+		inline-size: min(100%, 19rem, 38dvh);
 		aspect-ratio: 1;
 		flex-shrink: 0;
-		border-radius: 12px;
+		border-radius: 4px;
+		border: 1px solid var(--hairline-strong);
 		object-fit: cover;
 		background-color: var(--bg-surface);
+		box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
 	}
 
 	.story-audio-initials {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background-color: var(--accent);
-		color: var(--on-accent);
+		background-color: var(--bg-surface);
+		color: var(--paper);
+		font-family: var(--font-display);
 		font-size: var(--text-display, var(--text-title));
-		font-weight: var(--weight-heavy);
+		font-weight: var(--weight-regular);
+		letter-spacing: var(--tracking-tight);
 	}
 
 	.story-bandcamp {
@@ -222,8 +228,8 @@
 		block-size: 30rem;
 		max-block-size: 100%;
 		flex-shrink: 0;
-		border: 0;
-		border-radius: 12px;
+		border: 1px solid var(--hairline);
+		border-radius: 4px;
 	}
 
 	.story-audio-text {
@@ -236,19 +242,27 @@
 	}
 
 	.story-audio-kind {
+		padding-block: var(--space-4xs);
+		padding-inline: var(--space-2xs);
+		border-radius: 2px;
+		border: 1px solid var(--highlight-border);
+		background: #10252c;
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
-		letter-spacing: var(--tracking-label);
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-wide);
 		text-transform: uppercase;
-		color: rgba(255, 255, 255, 0.78);
+		color: var(--highlight);
 	}
 
 	.story-audio-title {
 		margin: 0;
-		font-family: var(--story-heading-font, inherit);
-		font-size: var(--text-heading-sm);
-		font-weight: var(--weight-bold);
+		font-family: var(--story-heading-font, var(--font-display));
+		font-size: var(--text-heading);
+		font-weight: var(--weight-regular);
 		line-height: var(--leading-heading);
+		letter-spacing: var(--tracking-tight);
+		color: var(--paper);
 		overflow-wrap: anywhere;
 	}
 
@@ -258,17 +272,24 @@
 
 	.story-audio-artist {
 		margin: 0;
-		font-size: var(--text-small);
-		color: rgba(255, 255, 255, 0.78);
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: #b4b8c2;
 	}
 
-	/* The player: a 56 px play button beside the scrubber and the time. */
+	/* Dark graphite console card holding the 56 px play button, scrubber, and monospace clock. */
 	.story-player {
 		display: flex;
 		align-items: center;
 		gap: var(--space-s);
 		inline-size: 100%;
 		max-inline-size: 24rem;
+		padding: var(--space-s);
+		border-radius: 6px;
+		border: 1px solid var(--hairline-strong);
+		background: var(--bg-surface);
 	}
 
 	.story-play {
@@ -281,32 +302,37 @@
 		padding: 0;
 		border: none;
 		border-radius: 999px;
-		background-color: var(--accent);
-		color: var(--on-accent);
+		background-color: var(--paper);
+		color: var(--ink);
 		cursor: pointer;
+		transition: background-color 150ms ease;
+	}
+
+	.story-play:hover {
+		background-color: var(--highlight);
 	}
 
 	.story-play svg {
-		inline-size: 1.625rem;
-		block-size: 1.625rem;
+		inline-size: 1.5rem;
+		block-size: 1.5rem;
 		fill: currentColor;
 	}
 
 	.story-play:focus-visible {
-		outline: 2px solid #ffffff;
+		outline: 2px solid var(--highlight);
 		outline-offset: 3px;
 	}
 
 	.story-scrub {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3xs);
+		gap: var(--space-4xs);
 		flex: 1;
 		min-inline-size: 0;
 	}
 
-	/* A plain range input, so arrows, Home and End work; the played part is in the accent colour.
-	   Its box is 44 px tall for the finger, the track itself thin. */
+	/* A plain range input, so arrows, Home and End work; the played part uses glacier cyan.
+	   Its box is 44 px tall for touch accuracy, the track itself thin. */
 	.story-scrubber {
 		inline-size: 100%;
 		block-size: 44px;
@@ -316,48 +342,47 @@
 		cursor: pointer;
 	}
 
-	/* The track box is as tall as the thumb, so the thumb centres itself; the 4 px line is
-	   drawn through its middle. */
 	.story-scrubber::-webkit-slider-runnable-track {
-		block-size: 16px;
+		block-size: 14px;
 		background: linear-gradient(
 				to right,
-				var(--accent) var(--played, 0%),
-				rgba(255, 255, 255, 0.28) var(--played, 0%)
+				var(--highlight) var(--played, 0%),
+				rgba(244, 245, 247, 0.2) var(--played, 0%)
 			)
-			center / 100% 4px no-repeat;
+			center / 100% 3px no-repeat;
 	}
 
 	.story-scrubber::-moz-range-track {
-		block-size: 4px;
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.28);
+		block-size: 3px;
+		border-radius: 2px;
+		background: rgba(244, 245, 247, 0.2);
 	}
 
 	.story-scrubber::-moz-range-progress {
-		block-size: 4px;
-		border-radius: 999px;
-		background: var(--accent);
+		block-size: 3px;
+		border-radius: 2px;
+		background: var(--highlight);
 	}
 
 	.story-scrubber::-webkit-slider-thumb {
 		appearance: none;
-		inline-size: 16px;
-		block-size: 16px;
+		inline-size: 14px;
+		block-size: 14px;
 		border-radius: 999px;
-		background: #ffffff;
+		background: var(--paper);
+		box-shadow: 0 0 0 2px var(--bg-surface);
 	}
 
 	.story-scrubber::-moz-range-thumb {
-		inline-size: 16px;
-		block-size: 16px;
-		border: none;
+		inline-size: 14px;
+		block-size: 14px;
+		border: 2px solid var(--bg-surface);
 		border-radius: 999px;
-		background: #ffffff;
+		background: var(--paper);
 	}
 
 	.story-scrubber:focus-visible {
-		outline: 2px solid #ffffff;
+		outline: 2px solid var(--highlight);
 		outline-offset: 2px;
 		border-radius: 4px;
 	}
@@ -365,18 +390,20 @@
 	.story-time {
 		display: flex;
 		justify-content: space-between;
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
 		font-variant-numeric: tabular-nums;
-		color: rgba(255, 255, 255, 0.78);
+		color: #b4b8c2;
 	}
 
 	.story-audio-body {
 		margin: 0;
 		inline-size: 100%;
 		max-inline-size: 60ch;
-		font-size: var(--text-body);
+		font-size: var(--text-ui);
 		line-height: var(--leading-body);
-		color: #ffffff;
+		text-align: center;
+		color: #d6dae2;
 		overflow-wrap: anywhere;
 	}
 </style>

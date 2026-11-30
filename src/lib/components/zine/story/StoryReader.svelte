@@ -326,10 +326,9 @@
 </div>
 
 <style>
-	/* One UI typeface, the system's (ADR 0011). Space the header and bottom bar take over a page. */
+	/* Studio UI typeface (DM Sans Variable with system fallback) and chrome clearance. */
 	.story-reader {
-		--story-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-			sans-serif;
+		--story-font: var(--font-sans);
 		--story-top-space: calc(var(--control-size) + var(--space-m) + env(safe-area-inset-top));
 		--story-bottom-space: calc(var(--control-size) + var(--space-l) + env(safe-area-inset-bottom));
 		/* In the page flow, so the Demo banner above it is never covered. */
@@ -337,11 +336,13 @@
 		inline-size: 100%;
 		block-size: 100dvh;
 		display: grid;
-		grid-template-columns: 1fr minmax(0, 480px) 1fr;
+		grid-template-columns: 1fr minmax(0, 460px) 1fr;
 		grid-template-rows: minmax(0, 1fr);
 		align-items: center;
-		background: var(--bg-void);
-		color: #ffffff;
+		background:
+			radial-gradient(ellipse at 50% 0%, rgba(75, 209, 232, 0.055), transparent 58%),
+			#050608;
+		color: var(--paper);
 		font-family: var(--story-font);
 		/* clip, not hidden: a hidden box can still be scrolled sideways by focus or script. */
 		overflow: clip;
@@ -349,11 +350,14 @@
 
 	.story-column {
 		grid-column: 2;
+		grid-row: 1;
 		position: relative;
 		inline-size: 100%;
 		block-size: 100%;
 		overflow: clip;
-		background: #000000;
+		background: var(--bg-void);
+		border-inline: 1px solid var(--hairline-strong);
+		box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
 		/* Vertical scrolling inside a page stays with the browser; horizontal moves are swipes. */
 		touch-action: pan-y;
 		-webkit-tap-highlight-color: transparent;
@@ -417,22 +421,32 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		inline-size: var(--space-xl);
-		block-size: var(--space-xl);
-		border: 0;
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.12);
-		color: #ffffff;
+		inline-size: var(--control-size);
+		block-size: var(--control-size);
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
+		background: var(--bg-surface);
+		color: var(--paper);
 		cursor: pointer;
+		transition:
+			border-color 150ms ease,
+			color 150ms ease,
+			background-color 150ms ease;
+	}
+
+	.story-side:hover:not(:disabled) {
+		border-color: var(--highlight-border-strong);
+		color: var(--highlight);
+		background: var(--bg-elevated);
 	}
 
 	.story-side:disabled {
-		opacity: 0.3;
+		opacity: 0.28;
 		cursor: default;
 	}
 
 	.story-side:focus-visible {
-		outline: 2px solid #ffffff;
+		outline: 2px solid var(--highlight);
 		outline-offset: 2px;
 	}
 
@@ -451,22 +465,24 @@
 	}
 
 	.story-side-icon {
-		inline-size: 1.5rem;
-		block-size: 1.5rem;
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 2;
+		stroke-width: 1.75;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-	}
-
-	.story-column {
-		grid-row: 1;
 	}
 
 	@media (max-width: 40rem) {
 		.story-reader {
 			grid-template-columns: 0 minmax(0, 1fr) 0;
+			background: var(--bg-void);
+		}
+
+		.story-column {
+			border-inline: 0;
+			box-shadow: none;
 		}
 
 		.story-side-next {

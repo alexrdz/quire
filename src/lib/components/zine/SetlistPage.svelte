@@ -95,7 +95,7 @@
 		inset: 0;
 		overflow: hidden;
 		background-color: var(--bg-void);
-		color: #ffffff;
+		color: var(--paper);
 	}
 
 	/* Between the header and the bottom bar; scrolls inside the page when long. */
@@ -103,14 +103,15 @@
 		position: absolute;
 		inset-inline: 0;
 		inset-block: var(--story-top-space) var(--story-bottom-space);
+		overflow-x: hidden;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding-block: var(--space-s);
+		padding-block: var(--space-s) var(--space-m);
 		padding-inline: var(--space-m);
 	}
 
 	.story-scroll:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--highlight);
 		outline-offset: -2px;
 	}
 
@@ -123,20 +124,25 @@
 	}
 
 	.story-setlist-venue {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
-		letter-spacing: var(--tracking-label);
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-wide);
 		text-transform: uppercase;
-		color: rgba(255, 255, 255, 0.78);
+		color: var(--highlight);
 	}
 
 	.story-setlist-title {
 		margin: 0;
-		margin-block-end: var(--space-xs);
-		font-family: var(--story-heading-font, inherit);
-		font-size: var(--text-heading);
-		font-weight: var(--weight-bold);
-		line-height: var(--leading-heading);
+		padding-block-end: var(--space-xs);
+		margin-block-end: var(--space-3xs);
+		border-block-end: 1px solid var(--hairline-strong);
+		font-family: var(--story-heading-font, var(--font-display));
+		font-size: var(--text-title);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-tight);
+		letter-spacing: var(--tracking-tight);
+		color: var(--paper);
 		overflow-wrap: anywhere;
 	}
 
@@ -155,46 +161,48 @@
 		align-items: baseline;
 		gap: var(--space-s);
 		padding-block: var(--space-xs);
-		border-block-end: 1px solid rgba(255, 255, 255, 0.1);
+		border-block-end: 1px solid var(--hairline);
 	}
 
 	.setlist-num {
 		flex-shrink: 0;
 		min-inline-size: 2ch;
-		font-size: var(--text-small);
-		font-weight: var(--weight-bold);
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
 		font-variant-numeric: tabular-nums;
-		color: rgba(255, 255, 255, 0.62);
+		color: #a4a9b3;
 	}
 
 	.setlist-song {
 		flex: 1;
 		min-inline-size: 0;
 		font-size: var(--text-body);
-		font-weight: var(--weight-semibold);
+		font-weight: var(--weight-medium);
 		line-height: var(--leading-snug);
-		color: #ffffff;
+		color: var(--paper);
 		overflow-wrap: anywhere;
 	}
 
-	/* The encore divider: a label over a rule in the accent colour. */
+	/* The encore divider: crisp monospace label with a subtle glacier-cyan hairline rule. */
 	.setlist-encore {
 		display: flex;
 		align-items: center;
 		gap: var(--space-xs);
 		margin: 0;
-		padding-block-start: var(--space-s);
+		padding-block: var(--space-m) var(--space-3xs);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
-		letter-spacing: var(--tracking-label);
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--tracking-display);
 		text-transform: uppercase;
-		color: #ffffff;
+		color: var(--highlight);
 	}
 
 	.setlist-encore::after {
 		content: '';
 		flex: 1;
-		block-size: 2px;
-		background-color: var(--accent);
+		block-size: 1px;
+		background-color: var(--highlight-border);
 	}
 </style>

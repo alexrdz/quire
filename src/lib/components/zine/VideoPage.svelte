@@ -237,7 +237,7 @@
 		object-fit: contain;
 	}
 
-	/* Mute and unmute: a clear 44 px round button under the header, on its own dark disc. */
+	/* Mute and unmute: a clear 44 px architectural tile under the header. */
 	.story-mute {
 		position: absolute;
 		inset-block-start: var(--story-top-space);
@@ -248,30 +248,30 @@
 		inline-size: 44px;
 		block-size: 44px;
 		padding: 0;
-		border: none;
-		border-radius: 999px;
-		background-color: rgba(0, 0, 0, 0.62);
-		color: #ffffff;
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
+		background-color: rgba(9, 10, 13, 0.78);
+		color: var(--paper);
 		cursor: pointer;
 	}
 
 	.story-mute svg {
-		inline-size: 1.375rem;
-		block-size: 1.375rem;
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 2;
+		stroke-width: 1.75;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
 
 	.story-mute:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--highlight);
 		outline-offset: 2px;
 	}
 
 	/* The title and words over a scrim, just above the native controls; taps on them page as usual.
-	   The scrim is at least 62% black under every word, so white text passes AA over any frame. */
+	   The scrim is at least 78% obsidian under every word, so text passes AA over any frame. */
 	.story-video-caption {
 		position: absolute;
 		inset-inline: 0;
@@ -283,7 +283,7 @@
 		overflow-y: auto;
 		padding-block: var(--space-s);
 		padding-inline: var(--space-s);
-		background-color: rgba(0, 0, 0, 0.62);
+		background-color: rgba(9, 10, 13, 0.8);
 	}
 
 	.story-video-caption::before {
@@ -292,11 +292,11 @@
 		inset-inline: 0;
 		inset-block-end: 100%;
 		block-size: 12dvh;
-		background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent);
+		background: linear-gradient(to top, rgba(9, 10, 13, 0.8), transparent);
 		pointer-events: none;
 	}
 
-	/* Embeds and links: centred between the header and the bottom bar, on black. */
+	/* Embeds and links: centred between the header and the bottom bar, on obsidian. */
 	.story-media-stage {
 		position: absolute;
 		inset-inline: 0;
@@ -306,13 +306,16 @@
 		justify-content: safe center;
 		align-items: center;
 		gap: var(--space-s);
+		overflow-x: hidden;
 		overflow-y: auto;
 		padding-inline: var(--space-s);
+		background: var(--bg-void);
 	}
 
 	:global(.story-embed) {
 		inline-size: 100%;
-		border-radius: 12px;
+		border-radius: 6px;
+		border: 1px solid var(--hairline-strong);
 		overflow: hidden;
 		background: #000000;
 	}
@@ -330,7 +333,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: #111111;
+		background: var(--bg-surface);
 	}
 
 	.story-embed-poster {
@@ -351,20 +354,25 @@
 		padding: 0;
 		border: none;
 		border-radius: 999px;
-		background-color: var(--accent);
-		color: var(--on-accent);
+		background-color: var(--paper);
+		color: var(--ink);
 		cursor: pointer;
+		transition: background-color 150ms ease;
+	}
+
+	.story-embed-play:hover {
+		background-color: var(--highlight);
 	}
 
 	.story-embed-play svg {
-		inline-size: 1.75rem;
-		block-size: 1.75rem;
+		inline-size: 1.625rem;
+		block-size: 1.625rem;
 	}
 
 	.story-embed-play:focus-visible,
 	.story-media-link:focus-visible,
 	.story-link-button:focus-visible {
-		outline: 2px solid #ffffff;
+		outline: 2px solid var(--highlight);
 		outline-offset: 2px;
 	}
 
@@ -374,8 +382,8 @@
 		block-size: 30rem;
 		max-block-size: 100%;
 		flex-shrink: 0;
-		border: 0;
-		border-radius: 12px;
+		border: 1px solid var(--hairline);
+		border-radius: 6px;
 	}
 
 	.story-media-text {
@@ -388,11 +396,12 @@
 
 	.story-media-title {
 		margin: 0;
-		font-family: var(--story-heading-font, inherit);
+		font-family: var(--story-heading-font, var(--font-display));
 		font-size: var(--text-heading-sm);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-regular);
 		line-height: var(--leading-heading);
-		color: #ffffff;
+		letter-spacing: var(--tracking-tight);
+		color: var(--paper);
 		overflow-wrap: anywhere;
 	}
 
@@ -405,7 +414,7 @@
 		max-inline-size: 60ch;
 		font-size: var(--text-body);
 		line-height: var(--leading-body);
-		color: #ffffff;
+		color: #e4e7ed;
 		overflow-wrap: anywhere;
 	}
 
@@ -414,14 +423,17 @@
 		display: inline-flex;
 		align-items: center;
 		min-block-size: 44px;
-		font-size: var(--text-small);
-		font-weight: var(--weight-bold);
-		color: #ffffff;
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--highlight);
 		text-decoration: underline;
-		text-underline-offset: 0.2em;
+		text-underline-offset: 0.25em;
 	}
 
-	/* A link out: a clean card with one clear button. */
+	/* A link out: an architectural dark studio card with one clear button. */
 	.story-link-card {
 		display: flex;
 		flex-direction: column;
@@ -429,16 +441,18 @@
 		inline-size: 100%;
 		max-inline-size: 26rem;
 		padding: var(--space-m);
-		border-radius: 12px;
+		border-radius: 6px;
+		border: 1px solid var(--hairline-strong);
 		background-color: var(--bg-surface);
 	}
 
 	.story-link-kind {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
-		letter-spacing: var(--tracking-label);
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-wide);
 		text-transform: uppercase;
-		color: rgba(255, 255, 255, 0.78);
+		color: var(--highlight);
 	}
 
 	.story-link-button {
@@ -447,11 +461,16 @@
 		justify-content: center;
 		min-block-size: 44px;
 		padding-inline: var(--space-m);
-		border-radius: 12px;
-		background-color: var(--accent);
-		color: var(--on-accent);
+		border-radius: 4px;
+		background-color: var(--paper);
+		color: var(--ink);
 		font-size: var(--text-ui);
 		font-weight: var(--weight-bold);
 		text-decoration: none;
+		transition: background-color 150ms ease;
+	}
+
+	.story-link-button:hover {
+		background-color: var(--highlight);
 	}
 </style>
