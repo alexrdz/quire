@@ -84,7 +84,7 @@
 	<title>Publish Quick Issue (Phone Flow) | Quire</title>
 </svelte:head>
 
-<div class="quick-issue-root" style="--accent: {data.artist.accentColor || '#05D9E8'};">
+<div class="quick-issue-root" style="--accent: {data.artist.accentColor || '#4BD1E8'};">
 	<ArtistTopNav artist={data.artist} activeTab="quick" />
 
 	<Container as="main" width="md" padding="md" class="quick-issue-canvas">
@@ -149,7 +149,7 @@
 					title="{form.city} @ {form.venue}"
 					subtitle="{data.artist.displayName} · {form.date}"
 					urlLabel={form.fullIssueUrl || form.issueUrl}
-					accentColor={data.artist.accentColor || '#05D9E8'}
+					accentColor={data.artist.accentColor || '#4BD1E8'}
 				/>
 			{:else}
 				<Box as="section" variant="raised" padding="xl" radius="lg" class="card-shell">
@@ -507,20 +507,19 @@
 		justify-content: center;
 		padding-block: var(--space-s);
 		padding-inline: var(--space-m);
-		border-radius: 8px;
-		background: var(--support);
-		color: #ffffff;
-		border: 1px solid rgba(255, 42, 109, 0.5);
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
+		border: 1px solid var(--paper);
 		font-size: var(--text-ui);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		cursor: pointer;
-		box-shadow: 0 0 24px rgba(255, 42, 109, 0.35);
-		transition: transform 0.15s ease, box-shadow 0.15s ease;
+		transition: background-color 0.15s ease, border-color 0.15s ease;
 	}
 
-	.btn-publish-submit:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 0 30px rgba(255, 42, 109, 0.6);
+	.btn-publish-submit:hover:not(:disabled) {
+		background: var(--highlight);
+		border-color: var(--highlight);
 	}
 
 	.btn-draft-submit {
@@ -530,27 +529,25 @@
 		justify-content: center;
 		padding-block: var(--space-s);
 		padding-inline: var(--space-s);
-		border-radius: 8px;
-		background: rgba(255, 255, 255, 0.06);
-		color: #f4f4f0;
-		border: 1px solid rgba(255, 255, 255, 0.18);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--paper);
+		border: 1px solid var(--hairline-strong);
 		font-size: var(--text-ui);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		cursor: pointer;
 		transition: background-color 0.15s ease, border-color 0.15s ease;
 	}
 
-	.btn-draft-submit:hover {
-		background: rgba(255, 255, 255, 0.12);
-		border-color: var(--accent);
+	.btn-draft-submit:hover:not(:disabled) {
+		background: rgba(244, 245, 247, 0.05);
+		border-color: var(--paper);
 	}
 
 	.btn-publish-submit:disabled,
 	.btn-draft-submit:disabled {
-		opacity: 0.5;
+		opacity: 0.45;
 		cursor: not-allowed;
-		transform: none;
-		box-shadow: none;
 	}
 
 	/* Why Publish and Save are disabled: the video is still uploading, or failed. */
@@ -558,13 +555,14 @@
 		margin: 0;
 		font-size: var(--text-small);
 		color: var(--paper);
-		border-inline-start: 3px solid var(--highlight);
+		border-inline-start: 2px solid var(--highlight);
 		padding-inline-start: var(--space-xs);
 	}
 
 	:global(.photo-optional-box),
 	:global(.video-optional-box) {
-		border-color: var(--glass-border);
+		border-color: var(--hairline-strong);
+		border-radius: 4px;
 	}
 
 	.subtext-small {
@@ -577,20 +575,24 @@
 		justify-content: center;
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-s);
-		border-radius: 8px;
-		background: var(--support);
-		color: #ffffff;
-		border: 1px solid rgba(255, 42, 109, 0.5);
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
+		border: 1px solid var(--paper);
 		font-size: var(--text-small);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		text-decoration: none;
-		box-shadow: 0 0 16px rgba(255, 42, 109, 0.3);
-		transition: transform 0.15s ease;
+		transition: background-color 0.15s ease, border-color 0.15s ease;
+	}
+
+	.btn-action-primary:visited {
+		color: var(--ink);
 	}
 
 	.btn-action-primary:hover {
-		transform: translateY(-1px);
-		color: #ffffff;
+		background: var(--highlight);
+		border-color: var(--highlight);
+		color: var(--ink);
 	}
 
 	.btn-action-highlight {
@@ -599,18 +601,19 @@
 		justify-content: center;
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-s);
-		border-radius: 8px;
-		background: rgba(1, 255, 195, 0.14);
+		border-radius: 4px;
+		background: var(--highlight-soft);
 		color: var(--highlight);
-		border: 1px solid rgba(1, 255, 195, 0.4);
-		font-size: var(--text-small);
-		font-weight: var(--weight-bold);
+		border: 1px solid var(--highlight-border);
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
 		text-decoration: none;
 		transition: background-color 0.15s ease;
 	}
 
 	.btn-action-highlight:hover {
-		background: rgba(1, 255, 195, 0.24);
+		background: var(--highlight-hover);
 		color: var(--highlight);
 	}
 
@@ -620,19 +623,19 @@
 		justify-content: center;
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-s);
-		border-radius: 8px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #d4d4d8;
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--paper);
+		border: 1px solid var(--hairline-strong);
 		font-size: var(--text-small);
-		font-weight: var(--weight-semibold);
+		font-weight: var(--weight-medium);
 		text-decoration: none;
-		transition: background-color 0.15s ease, color 0.15s ease;
+		transition: border-color 0.15s ease, background-color 0.15s ease;
 	}
 
 	.btn-action-ghost:hover {
-		background: rgba(255, 255, 255, 0.1);
-		color: #ffffff;
+		background: rgba(244, 245, 247, 0.05);
+		border-color: var(--paper);
 	}
 
 	.btn-action-accent {
@@ -641,39 +644,40 @@
 		gap: var(--space-compact);
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-s);
-		border-radius: 6px;
-		background: rgba(5, 217, 232, 0.12);
-		color: var(--accent);
-		border: 1px solid rgba(5, 217, 232, 0.35);
+		border-radius: 4px;
+		background: var(--highlight-soft);
+		color: var(--highlight);
+		border: 1px solid var(--highlight-border);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		cursor: pointer;
 		transition: background-color 0.15s ease;
 	}
 
 	.btn-action-accent:hover {
-		background: rgba(5, 217, 232, 0.22);
+		background: var(--highlight-hover);
 	}
 
 	.meta-chip {
 		display: inline-flex;
 		align-items: center;
-		padding-block: var(--space-3xs);
+		padding-block: var(--space-4xs);
 		padding-inline: var(--space-2xs);
-		border-radius: 4px;
+		border-radius: 2px;
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		font-family: var(--font-mono);
 		letter-spacing: var(--tracking-label);
 		text-transform: uppercase;
-		background: rgba(255, 255, 255, 0.06);
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		color: #e4e4e7;
+		background: rgba(244, 245, 247, 0.05);
+		border: 1px solid var(--hairline);
+		color: var(--paper);
 	}
 
 	.meta-chip.meta-highlight {
-		background: rgba(1, 255, 195, 0.12);
-		border-color: rgba(1, 255, 195, 0.35);
+		background: var(--highlight-soft);
+		border-color: var(--highlight-border);
 		color: var(--highlight);
 	}
 </style>

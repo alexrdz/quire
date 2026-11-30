@@ -221,7 +221,7 @@
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-xs);
 		border-radius: 12px;
-		background: rgba(255, 42, 109, 0.22);
+		background: var(--support-hover);
 		font-size: var(--text-small);
 		color: #ffffff;
 	}

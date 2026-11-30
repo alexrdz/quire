@@ -39,7 +39,7 @@
 	<title>Settings — {data.artist.displayName} | Quire</title>
 </svelte:head>
 
-<div class="settings-root" style="--accent: {data.artist.accentColor || '#05D9E8'};">
+<div class="settings-root" style="--accent: {data.artist.accentColor || '#4BD1E8'};">
 	<ArtistTopNav artist={data.artist} activeTab="settings" />
 
 	<Container as="main" width="md" padding="md" class="settings-canvas">
@@ -549,9 +549,11 @@
 	}
 
 	.settings-title {
-		font-size: var(--text-heading);
-		font-weight: var(--weight-heavy);
-		color: #ffffff;
+		font-family: var(--font-display);
+		font-size: var(--text-hero);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-solid);
+		color: var(--paper);
 	}
 
 	.settings-subtitle {
@@ -560,15 +562,17 @@
 
 	:global(.settings-card),
 	:global(.subsection-box) {
-		border-color: var(--glass-border);
+		border-color: var(--hairline-strong);
+		border-radius: 4px;
 	}
 
 	:global(.danger-card) {
-		border-color: rgba(255, 42, 109, 0.45);
+		border-color: var(--support-border);
+		border-radius: 4px;
 	}
 
 	:global(.success-box) {
-		border-color: var(--highlight);
+		border-color: var(--highlight-border);
 		color: var(--highlight);
 		font-size: var(--text-small);
 	}
@@ -580,23 +584,22 @@
 	}
 
 	:global(.info-box) {
-		border-color: rgba(5, 217, 232, 0.35);
-		color: #bae6fd;
+		border-color: var(--highlight-border);
+		color: var(--paper);
 		font-size: var(--text-small);
 	}
 
 	:global(.error-box) {
-		border-color: var(--support);
+		border-color: var(--support-border);
 		color: var(--support);
 		font-size: var(--text-small);
 	}
 
-
-
 	.box-section-title {
-		font-weight: var(--weight-bold);
-		font-size: var(--text-body);
-		color: #ffffff;
+		font-family: var(--font-display);
+		font-weight: var(--weight-regular);
+		font-size: var(--text-lead);
+		color: var(--paper);
 	}
 
 	.subtext-small {
@@ -605,31 +608,28 @@
 	}
 
 	.input-label {
-		font-size: var(--text-body);
-		font-weight: var(--weight-semibold);
-		color: #d4d2df;
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--ink-muted);
 	}
 
 	.account-id-pill {
 		font-size: var(--text-meta);
 		color: var(--highlight);
-		background: rgba(1, 255, 195, 0.08);
-		border: 1px solid rgba(1, 255, 195, 0.25);
-		border-radius: var(--radius-sm);
+		background: var(--highlight-soft);
+		border: 1px solid var(--highlight-border);
+		border-radius: 2px;
 		padding-block: var(--space-3xs);
 		padding-inline: var(--space-2xs);
 	}
 
-
-
-
-
-
-
 	.venmo-url {
 		font-size: var(--text-small);
 		overflow-wrap: anywhere;
-		color: #e4e4e7;
+		color: var(--paper);
 	}
 
 	.test-link {
@@ -641,11 +641,16 @@
 		inline-size: 100%;
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-xs);
-		background: rgba(0, 0, 0, 0.5);
-		border: 1px solid var(--glass-border);
-		border-radius: var(--radius-md);
-		color: #ffffff;
+		background: var(--bg-void);
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
+		color: var(--paper);
 		font-size: var(--text-body);
+	}
+
+	.field-input:focus {
+		outline: none;
+		border-color: var(--highlight);
 	}
 
 	.font-mono {
@@ -658,7 +663,7 @@
 
 	.checkbox-label {
 		font-size: var(--text-small);
-		color: #e4e4e7;
+		color: var(--paper);
 	}
 
 	.btn-save {
@@ -667,21 +672,20 @@
 		justify-content: center;
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-m);
-		border-radius: 8px;
-		background: var(--support);
-		color: #ffffff;
-		border: 1px solid rgba(255, 42, 109, 0.5);
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
+		border: 1px solid var(--paper);
 		font-size: var(--text-small);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		cursor: pointer;
 		inline-size: fit-content;
-		box-shadow: 0 0 20px rgba(255, 42, 109, 0.35);
-		transition: transform 0.15s ease, box-shadow 0.15s ease;
+		transition: background-color 0.15s ease, border-color 0.15s ease;
 	}
 
 	.btn-save:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 0 26px rgba(255, 42, 109, 0.55);
+		background: var(--highlight);
+		border-color: var(--highlight);
 	}
 
 	.btn-secondary {
@@ -690,31 +694,31 @@
 		justify-content: center;
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-m);
-		border-radius: 8px;
-		background: rgba(255, 255, 255, 0.08);
-		color: #ffffff;
-		border: 1px solid var(--glass-border-hover);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--paper);
+		border: 1px solid var(--hairline-strong);
 		font-size: var(--text-small);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		cursor: pointer;
 		inline-size: fit-content;
 		transition: background-color 0.15s ease, border-color 0.15s ease;
 	}
 
 	.btn-secondary:hover {
-		background: rgba(255, 255, 255, 0.14);
-		border-color: var(--accent);
+		background: rgba(244, 245, 247, 0.05);
+		border-color: var(--paper);
 	}
 
 	.status-badge {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2xs);
-		padding-block: var(--space-3xs);
+		padding-block: var(--space-4xs);
 		padding-inline: var(--space-xs);
-		border-radius: 4px;
+		border-radius: 2px;
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		font-family: var(--font-mono);
 		letter-spacing: var(--tracking-label);
 		text-transform: uppercase;
@@ -729,8 +733,8 @@
 	}
 
 	.status-badge.status-active {
-		background: rgba(1, 255, 195, 0.12);
-		border: 1px solid rgba(1, 255, 195, 0.35);
+		background: var(--highlight-soft);
+		border: 1px solid var(--highlight-border);
 		color: var(--highlight);
 	}
 
@@ -741,8 +745,8 @@
 	}
 
 	.status-badge.status-disabled {
-		background: rgba(255, 42, 109, 0.14);
-		border: 1px solid rgba(255, 42, 109, 0.4);
-		color: #ff6b9b;
+		background: var(--support-soft);
+		border: 1px solid var(--support-border);
+		color: var(--support);
 	}
 </style>

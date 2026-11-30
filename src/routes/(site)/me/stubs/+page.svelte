@@ -1,25 +1,42 @@
 <script lang="ts">
-	import { Container, Box, Stack, Cluster, Grid } from '$lib/components/layout';
+	import { Container, Stack, Cluster, Grid } from '$lib/components/layout';
+	import { formatIssueDate } from '$domain/issue-date';
 
 	let { data } = $props();
+
+	const uniqueCities = $derived(
+		new Set(data.stamped.map((item) => item.issue.city.trim().toLowerCase())).size
+	);
+
+	function padCount(n: number): string {
+		return String(n).padStart(2, '0');
+	}
+
+	function stubSerial(index: number, total: number): string {
+		return `NO. ${String(total - index).padStart(3, '0')}`;
+	}
+
+	function stubDateStamp(date: string, tz: string | null | undefined): string {
+		return formatIssueDate(date, tz, 'short').toUpperCase();
+	}
 </script>
 
 <svelte:head>
-	<title>My Stubs & Collection | Quire</title>
+	<title>My Stubs — Personal Show Archive | Quire</title>
 </svelte:head>
 
 <div class="stubs-page-root">
-	<!-- Top Navigation -->
+	<!-- Minimal Studio Topbar -->
 	<header class="app-topbar">
-		<Container width="lg" padding="none">
+		<Container width="main" padding="none">
 			<Cluster justify="between" align="center" gap="md">
-				<Cluster align="center" gap="sm">
-					<a href="/" class="btn-back-link">← Quire Home</a>
-					<span class="text-highlight font-mono eyebrow-tag">FAN COLLECTION</span>
+				<Cluster align="baseline" gap="sm">
+					<a href="/" class="brand-wordmark">Quire</a>
+					<span class="eyebrow-tag">PERSONAL ARCHIVE</span>
 				</Cluster>
 
-				<Cluster align="center" gap="xs">
-					<span class="text-muted user-status">Signed in as {data.viewer.name}</span>
+				<Cluster align="center" gap="sm">
+					<span class="viewer-name">{data.viewer.name}</span>
 					<form method="POST" action="/logout" class="signout-form">
 						<button type="submit" class="btn-signout-link">Sign Out</button>
 					</form>
@@ -28,110 +45,151 @@
 		</Container>
 	</header>
 
-	<Container as="main" width="lg" padding="md" class="stubs-canvas">
-		<Stack gap="xl">
-			<Stack gap="xs">
-				<h1 class="page-title">My Stubs</h1>
-				<p class="text-muted page-subtitle">
-					Your authenticated proof-of-attendance gig stubs and saved zine bookmarks.
-				</p>
-			</Stack>
+	<Container as="main" width="main" padding="md" class="stubs-canvas">
+		<Stack gap="2xl">
+			<!-- Archive Header & Tally Strip -->
+			<header class="archive-header">
+				<Cluster justify="between" align="end" gap="lg">
+					<Stack gap="xs">
+						<span class="mono-kicker">VERIFIED ATTENDANCE &amp; SAVED ZINES</span>
+						<h1 class="archive-title">My Stubs</h1>
+						<p class="archive-subtitle">
+							Every show you stamped at the venue, kept alongside the issues you bookmarked.
+						</p>
+					</Stack>
 
-			<!-- STAMPED STUBS (SPEC.md §5.6) -->
-			<Stack as="section" gap="md">
-				<Cluster justify="between" align="center">
-					<h2 class="text-highlight section-heading">
-						Stamped Gig Stubs ({data.stamped.length})
-					</h2>
-					<span class="meta-chip meta-highlight">Verified Attendance</span>
+					<dl class="tally-strip">
+						<div class="tally-cell">
+							<dt class="tally-label">STAMPED</dt>
+							<dd class="tally-value tally-highlight">{padCount(data.stamped.length)}</dd>
+						</div>
+						<div class="tally-cell">
+							<dt class="tally-label">SAVED</dt>
+							<dd class="tally-value">{padCount(data.saved.length)}</dd>
+						</div>
+						<div class="tally-cell">
+							<dt class="tally-label">CITIES</dt>
+							<dd class="tally-value">{padCount(uniqueCities)}</dd>
+						</div>
+					</dl>
+				</Cluster>
+			</header>
+
+			<!-- STAMPED STUBS -->
+			<Stack as="section" gap="lg" aria-labelledby="stamped-heading">
+				<Cluster justify="between" align="baseline" gap="sm" class="section-bar">
+					<Stack gap="4xs">
+						<span class="mono-kicker">01 · VERIFIED AT THE VENUE</span>
+						<h2 id="stamped-heading" class="section-title">
+							Stamped Gig Stubs ({data.stamped.length})
+						</h2>
+					</Stack>
+					<span class="mono-meta">QR STAMPED WITHIN 48H WINDOW</span>
 				</Cluster>
 
 				{#if data.stamped.length === 0}
-					<Box variant="raised" padding="xl" radius="md">
-						<Stack gap="sm" align="center">
-							<p class="text-muted">No attendance stubs claimed yet.</p>
-							<p class="subtext-muted">
-								Scan the physical QR sticker at a live gig during the 48-hour Stamp Window to claim your ticket stub!
+					<div class="empty-archive-panel">
+						<Stack gap="xs" align="start">
+							<span class="mono-kicker">NO STUBS STAMPED YET</span>
+							<p class="empty-copy">
+								Scan the physical QR at a show during the 48-hour Stamp Window and claim your stub on the Endpaper.
 							</p>
+							<a href="/a/the-neon-velvet" class="btn-editorial-outline">
+								Browse Sample Tour →
+							</a>
 						</Stack>
-					</Box>
+					</div>
 				{:else}
-					<Grid min="md" gap="md">
-						{#each data.stamped as item}
-							<Stack as="article" gap="sm" class="ticket-stub stub-card-padding">
-								<Cluster justify="between" align="center">
-									<span class="meta-chip meta-highlight">{item.issue.date}</span>
-									<span class="text-muted font-mono admit-text">ADMIT ONE</span>
-								</Cluster>
+					<div class="stubs-grid">
+						{#each data.stamped as item, idx (item.issue.id)}
+							<article class="archival-stub">
+								<div class="stub-body">
+									<Cluster justify="between" align="center" gap="xs">
+										<span class="stub-date">
+											{formatIssueDate(item.issue.date, item.issue.timezone, 'long')}
+										</span>
+										<span class="stub-seal">STAMPED</span>
+									</Cluster>
 
-								<Stack gap="2xs">
-									<a
-										href="/a/{item.issue.artist.slug}"
-										class="stub-artist-link"
-									>
-										{item.issue.artist.displayName} ↗
-									</a>
-									<h3 class="stub-city-title">{item.issue.city}</h3>
-									<p class="stub-venue-text">{item.issue.venue}</p>
-								</Stack>
+									<Stack gap="3xs" class="stub-center">
+										<a href="/a/{item.issue.artist.slug}" class="stub-artist">
+											{item.issue.artist.displayName}
+										</a>
+										<h3 class="stub-venue">{item.issue.venue}</h3>
+										<span class="stub-city">{item.issue.city}</span>
+									</Stack>
 
-								<div class="ticket-stub-perforation"></div>
+									<Cluster justify="between" align="center" gap="xs" class="stub-footer">
+										<span class="stub-serial">
+											{stubSerial(idx, data.stamped.length)} · ADMIT ONE
+										</span>
+										<a href="/i/{item.issue.slug}" class="stub-open-link">
+											Open Issue →
+										</a>
+									</Cluster>
+								</div>
 
-								<Cluster justify="between" align="center">
-									<a href="/i/{item.issue.slug}" class="btn-stub-open">
-										Read Tour Zine →
-									</a>
-									<span class="text-highlight font-mono attended-text">✓ STAMPED</span>
-								</Cluster>
-							</Stack>
+								<div class="stub-perf" aria-hidden="true"></div>
+
+								<div
+									class="stub-tear"
+									style="--stub-art: {item.issue.artist.coverArtUrl
+										? `linear-gradient(to bottom, rgba(10, 10, 11, 0.72), rgba(10, 10, 11, 0.92)), url('${item.issue.artist.coverArtUrl}')`
+										: 'none'};"
+								>
+									<span class="stub-tear-code">{stubDateStamp(item.issue.date, item.issue.timezone)}</span>
+									<span class="stub-tear-verified">VERIFIED</span>
+								</div>
+							</article>
 						{/each}
-					</Grid>
+					</div>
 				{/if}
 			</Stack>
 
-			<!-- SAVED BOOKMARKS (SPEC.md §5.6) -->
-			<Stack as="section" gap="md">
-				<Cluster justify="between" align="center">
-					<h2 class="section-heading-white">
-						Saved Issues ({data.saved.length})
-					</h2>
-					<span class="text-muted font-mono eyebrow-tag">BOOKMARKS</span>
+			<!-- SAVED ISSUES -->
+			<Stack as="section" gap="lg" aria-labelledby="saved-heading">
+				<Cluster justify="between" align="baseline" gap="sm" class="section-bar">
+					<Stack gap="4xs">
+						<span class="mono-kicker">02 · BOOKMARKS</span>
+						<h2 id="saved-heading" class="section-title">
+							Saved Issues ({data.saved.length})
+						</h2>
+					</Stack>
+					<span class="mono-meta">OPEN FROM ANYWHERE</span>
 				</Cluster>
 
 				{#if data.saved.length === 0}
-					<Box variant="raised" padding="lg" radius="md" class="empty-bookmarks-box">
-						No saved issues yet. Tap "+ Save Issue to My Stubs" on any Issue’s Endpaper to bookmark it.
-					</Box>
+					<div class="empty-archive-panel">
+						<p class="empty-copy">
+							No saved issues yet. Tap "Save to My Stubs" on any Issue's Endpaper to keep it in your reading shelf.
+						</p>
+					</div>
 				{:else}
 					<Grid min="sm" gap="md">
-						{#each data.saved as item}
-							<Box as="article" variant="raised" padding="none" radius="lg" class="saved-card-box">
+						{#each data.saved as item (item.issue.id)}
+							<article class="saved-issue-card">
 								<div
-									class="saved-cover-thumb"
+									class="saved-cover-plate"
 									style="--thumb-art: {item.issue.artist.coverArtUrl
-										? `linear-gradient(to bottom, rgba(9, 7, 16, 0.2), rgba(9, 7, 16, 0.92)), url('${item.issue.artist.coverArtUrl}')`
+										? `linear-gradient(to bottom, rgba(10, 10, 11, 0.25), rgba(10, 10, 11, 0.92)), url('${item.issue.artist.coverArtUrl}')`
 										: 'none'};"
 								>
-									<span class="meta-chip meta-highlight">{item.issue.date}</span>
+									<span class="saved-date-tag">
+										{formatIssueDate(item.issue.date, item.issue.timezone, 'short')}
+									</span>
 								</div>
 
-								<Box padding="md" border="none">
-									<Stack gap="xs" align="start">
-										<a
-											href="/a/{item.issue.artist.slug}"
-											class="saved-artist-link"
-										>
-											{item.issue.artist.displayName} ↗
-										</a>
-										<h4 class="saved-city-title">{item.issue.city}</h4>
-										<p class="text-muted saved-venue-subtext">{item.issue.venue}</p>
-
-										<a href="/i/{item.issue.slug}" class="btn-stub-open">
-											Read Tour Zine →
-										</a>
-									</Stack>
-								</Box>
-							</Box>
+								<Stack gap="xs" align="start" class="saved-card-body">
+									<a href="/a/{item.issue.artist.slug}" class="saved-artist-link">
+										{item.issue.artist.displayName}
+									</a>
+									<h3 class="saved-venue-title">{item.issue.venue}</h3>
+									<p class="saved-city-subtext">{item.issue.city}</p>
+									<a href="/i/{item.issue.slug}" class="saved-open-link">
+										Open Issue →
+									</a>
+								</Stack>
+							</article>
 						{/each}
 					</Grid>
 				{/if}
@@ -143,147 +201,40 @@
 <style>
 	.stubs-page-root {
 		background-color: var(--bg-void);
+		color: var(--paper);
+		min-block-size: 100%;
 	}
 
-	:global(.stubs-canvas) {
-		padding-block: var(--space-xl);
-	}
-
-	.eyebrow-tag {
-		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
-		letter-spacing: var(--tracking-wide);
-	}
-
-	.user-status {
-		font-size: var(--text-meta);
-	}
-
-	.page-title {
-		font-size: var(--text-title);
-		font-weight: var(--weight-heavy);
-		color: #ffffff;
-	}
-
-	.page-subtitle {
-		font-size: var(--text-ui);
-	}
-
-	.section-heading {
-		font-size: var(--text-lead);
-		font-weight: var(--weight-bold);
-	}
-
-	.section-heading-white {
-		font-size: var(--text-lead);
-		font-weight: var(--weight-bold);
-		color: #ffffff;
-	}
-
-	.subtext-muted {
-		font-size: var(--text-body);
-		color: var(--ink-muted);
-	}
-
-	:global(.stub-card-padding) {
-		padding-block: var(--space-m);
-		padding-inline: var(--space-m);
-	}
-
-	.admit-text {
-		font-size: var(--text-meta);
-		letter-spacing: var(--tracking-wide);
-	}
-
-	.stub-artist-link {
-		font-size: var(--text-small);
-		font-weight: var(--weight-bold);
-		color: var(--accent);
-		text-decoration: none;
-	}
-
-	.stub-artist-link:hover {
-		text-decoration: underline;
-	}
-
-	.stub-city-title {
+	.brand-wordmark {
+		font-family: var(--font-display);
 		font-size: var(--text-heading-sm);
-		font-weight: var(--weight-heavy);
-		color: #ffffff;
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-solid);
+		color: var(--paper);
+		text-decoration: none;
 	}
 
-	.stub-venue-text {
-		color: #d4d2df;
-		font-size: var(--text-ui);
-	}
-
-	.attended-text {
+	.eyebrow-tag,
+	.mono-meta {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
-	}
-
-	:global(.empty-bookmarks-box) {
+		letter-spacing: var(--tracking-wide);
 		color: var(--ink-muted);
-		text-align: center;
+		text-transform: uppercase;
 	}
 
-	:global(.saved-card-box) {
-		border-color: var(--glass-border);
-		overflow: hidden;
-	}
-
-	.saved-cover-thumb {
-		block-size: 7.5rem;
-		background-color: var(--bg-surface);
-		background-image: var(--thumb-art, none);
-		background-size: cover;
-		background-position: center;
-		padding-block: var(--space-xs);
-		padding-inline: var(--space-xs);
-		display: flex;
-		align-items: flex-end;
-	}
-
-	.saved-artist-link {
+	.mono-kicker {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
-		color: var(--accent);
-		text-decoration: none;
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-wide);
+		color: var(--highlight);
+		text-transform: uppercase;
 	}
 
-	.saved-artist-link:hover {
-		text-decoration: underline;
-	}
-
-	.saved-city-title {
-		font-size: var(--text-lead);
-		font-weight: var(--weight-heavy);
-		color: #ffffff;
-	}
-
-	.saved-venue-subtext {
-		font-size: var(--text-body);
-	}
-
-	/* Sleek Buttons and Badges (Zero 9999px Pills) */
-	.btn-back-link {
-		display: inline-flex;
-		align-items: center;
-		padding-block: var(--space-compact);
-		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #e4e4e7;
-		border: 1px solid rgba(255, 255, 255, 0.12);
+	.viewer-name {
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
-		text-decoration: none;
-		transition: background-color 0.15s ease, color 0.15s ease;
-	}
-
-	.btn-back-link:hover {
-		background: rgba(255, 255, 255, 0.1);
-		color: #ffffff;
+		color: var(--ink-muted);
 	}
 
 	.btn-signout-link {
@@ -291,58 +242,384 @@
 		align-items: center;
 		padding-block: var(--space-compact);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(255, 255, 255, 0.04);
-		color: #a1a1aa;
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--ink-muted);
+		border: 1px solid var(--hairline);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
-		text-decoration: none;
-		transition: background-color 0.15s ease, color 0.15s ease;
+		cursor: pointer;
+		transition: border-color 0.15s ease, color 0.15s ease;
 	}
 
 	.btn-signout-link:hover {
-		background: rgba(255, 255, 255, 0.09);
-		color: #ffffff;
+		border-color: var(--hairline-strong);
+		color: var(--paper);
 	}
 
-	.btn-stub-open {
+	:global(.stubs-canvas) {
+		padding-block: var(--space-xl);
+	}
+
+	/* Archive Header */
+	.archive-header {
+		padding-block-end: var(--space-l);
+		border-block-end: 1px solid var(--hairline);
+	}
+
+	.archive-title {
+		font-family: var(--font-display);
+		font-size: var(--text-hero);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-solid);
+		letter-spacing: var(--tracking-tight);
+		color: var(--paper);
+	}
+
+	.archive-subtitle {
+		font-size: var(--text-body);
+		color: var(--ink-muted);
+		max-inline-size: 48ch;
+	}
+
+	.tally-strip {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(5.5rem, 1fr));
+		border: 1px solid var(--hairline);
+		border-radius: 4px;
+		background: var(--bg-surface);
+	}
+
+	.tally-cell {
+		padding-block: var(--space-xs);
+		padding-inline: var(--space-s);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4xs);
+	}
+
+	.tally-cell + .tally-cell {
+		border-inline-start: 1px solid var(--hairline);
+	}
+
+	.tally-label {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-label);
+		color: var(--ink-muted);
+	}
+
+	.tally-value {
+		font-family: var(--font-mono);
+		font-size: var(--text-heading-sm);
+		font-weight: var(--weight-medium);
+		font-variant-numeric: tabular-nums;
+		color: var(--paper);
+	}
+
+	.tally-highlight {
+		color: var(--highlight);
+	}
+
+	/* Sections */
+	:global(.section-bar) {
+		padding-block-end: var(--space-xs);
+		border-block-end: 1px solid var(--hairline);
+	}
+
+	.section-title {
+		font-family: var(--font-display);
+		font-size: var(--text-heading);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-tight);
+		color: var(--paper);
+	}
+
+	.empty-archive-panel {
+		padding-block: var(--space-l);
+		padding-inline: var(--space-l);
+		background: var(--bg-surface);
+		border: 1px solid var(--hairline);
+		border-radius: 4px;
+	}
+
+	.empty-copy {
+		font-size: var(--text-body);
+		color: var(--ink-muted);
+		max-inline-size: 52ch;
+	}
+
+	.btn-editorial-outline {
 		display: inline-flex;
 		align-items: center;
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-s);
-		border-radius: 6px;
-		background: rgba(1, 255, 195, 0.14);
-		color: var(--highlight);
-		border: 1px solid rgba(1, 255, 195, 0.4);
-		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
-		text-decoration: none;
-		transition: background-color 0.15s ease, border-color 0.15s ease;
-	}
-
-	.btn-stub-open:hover {
-		background: rgba(1, 255, 195, 0.24);
-		border-color: rgba(1, 255, 195, 0.7);
-		color: var(--highlight);
-	}
-
-	.meta-chip {
-		display: inline-flex;
-		align-items: center;
-		padding-block: var(--space-3xs);
-		padding-inline: var(--space-2xs);
 		border-radius: 4px;
-		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		border: 1px solid var(--hairline-strong);
 		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		color: var(--paper);
+		text-decoration: none;
+		transition: border-color 0.15s ease, color 0.15s ease;
+	}
+
+	.btn-editorial-outline:hover {
+		border-color: var(--highlight);
+		color: var(--highlight);
+	}
+
+	/* Archival Perforated Ticket Stub */
+	.stubs-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+		gap: var(--space-l);
+	}
+
+	.archival-stub {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 1px 5.5rem;
+		background: var(--bg-surface);
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
+		position: relative;
+		overflow: hidden;
+		transition: border-color 0.2s ease, transform 0.2s ease;
+	}
+
+	.archival-stub:hover {
+		border-color: var(--highlight-border-strong);
+		transform: translateY(-2px);
+	}
+
+	.stub-body {
+		padding-block: var(--space-m);
+		padding-inline: var(--space-m);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-s);
+	}
+
+	.stub-date,
+	.stub-serial {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
 		letter-spacing: var(--tracking-label);
+		color: var(--ink-muted);
 		text-transform: uppercase;
 	}
 
-	.meta-chip.meta-highlight {
-		background: rgba(1, 255, 195, 0.12);
-		border: 1px solid rgba(1, 255, 195, 0.35);
+	.stub-seal {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--tracking-wide);
 		color: var(--highlight);
+		border: 1px solid var(--highlight-border);
+		background: var(--highlight-soft);
+		padding-block: var(--space-4xs);
+		padding-inline: var(--space-2xs);
+		border-radius: 2px;
+	}
+
+	.stub-artist {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-wide);
+		color: var(--ink-muted);
+		text-transform: uppercase;
+		text-decoration: none;
+	}
+
+	.stub-artist:hover {
+		color: var(--highlight);
+	}
+
+	.stub-venue {
+		font-family: var(--font-display);
+		font-size: var(--text-title);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-tight);
+		color: var(--paper);
+	}
+
+	.stub-city {
+		font-size: var(--text-small);
+		color: var(--paper);
+	}
+
+	:global(.stub-footer) {
+		margin-block-start: auto;
+		padding-block-start: var(--space-xs);
+		border-block-start: 1px solid var(--hairline);
+	}
+
+	.stub-open-link {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
+		color: var(--paper);
+		text-decoration: none;
+	}
+
+	.stub-open-link:hover {
+		color: var(--highlight);
+	}
+
+	.stub-perf {
+		position: relative;
+		background: repeating-linear-gradient(
+			to bottom,
+			transparent 0,
+			transparent 5px,
+			rgba(242, 240, 236, 0.24) 5px,
+			rgba(242, 240, 236, 0.24) 10px
+		);
+	}
+
+	.stub-perf::before,
+	.stub-perf::after {
+		content: '';
+		position: absolute;
+		inline-size: 16px;
+		block-size: 16px;
+		border-radius: 50%;
+		background: var(--bg-void);
+		border: 1px solid var(--hairline-strong);
+		inset-inline-start: -8px;
+	}
+
+	.stub-perf::before {
+		inset-block-start: -9px;
+	}
+
+	.stub-perf::after {
+		inset-block-end: -9px;
+	}
+
+	.stub-tear {
+		padding-block: var(--space-s);
+		padding-inline: var(--space-2xs);
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		align-items: center;
+		text-align: center;
+		background-color: #0e0e10;
+		background-image: var(--stub-art, none);
+		background-size: cover;
+		background-position: center;
+	}
+
+	.stub-tear-code {
+		font-family: var(--font-mono);
+		font-size: var(--text-small);
+		font-weight: var(--weight-semibold);
+		color: var(--paper);
+		writing-mode: vertical-rl;
+		letter-spacing: var(--tracking-wide);
+	}
+
+	.stub-tear-verified {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		color: var(--highlight);
+		letter-spacing: var(--tracking-label);
+	}
+
+	/* Saved Issues Cards */
+	.saved-issue-card {
+		background: var(--bg-surface);
+		border: 1px solid var(--hairline);
+		border-radius: 4px;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		transition: border-color 0.15s ease;
+	}
+
+	.saved-issue-card:hover {
+		border-color: var(--hairline-strong);
+	}
+
+	.saved-cover-plate {
+		block-size: 8.5rem;
+		background-color: #141417;
+		background-image: var(--thumb-art, none);
+		background-size: cover;
+		background-position: center;
+		padding-block: var(--space-xs);
+		padding-inline: var(--space-xs);
+		display: flex;
+		align-items: flex-end;
+		border-block-end: 1px solid var(--hairline);
+	}
+
+	.saved-date-tag {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-label);
+		color: var(--paper);
+		background: rgba(10, 10, 11, 0.84);
+		border: 1px solid var(--hairline-strong);
+		padding-block: var(--space-4xs);
+		padding-inline: var(--space-2xs);
+		border-radius: 2px;
+		text-transform: uppercase;
+	}
+
+	:global(.saved-card-body) {
+		padding-block: var(--space-s);
+		padding-inline: var(--space-s);
+		flex: 1 1 auto;
+	}
+
+	.saved-artist-link {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-wide);
+		color: var(--ink-muted);
+		text-transform: uppercase;
+		text-decoration: none;
+	}
+
+	.saved-artist-link:hover {
+		color: var(--highlight);
+	}
+
+	.saved-venue-title {
+		font-family: var(--font-display);
+		font-size: var(--text-heading-sm);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-tight);
+		color: var(--paper);
+	}
+
+	.saved-city-subtext {
+		font-size: var(--text-small);
+		color: var(--ink-muted);
+	}
+
+	.saved-open-link {
+		margin-block-start: auto;
+		padding-block-start: var(--space-2xs);
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		color: var(--paper);
+		text-decoration: none;
+	}
+
+	.saved-open-link:hover {
+		color: var(--highlight);
+	}
+
+	@media (max-width: 34rem) {
+		.archival-stub {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.stub-perf,
+		.stub-tear {
+			display: none;
+		}
 	}
 </style>

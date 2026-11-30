@@ -1,11 +1,53 @@
 <script lang="ts">
   import { Stack, Cluster } from "$lib/components/layout";
 
-  // Interactive Zine Phone Simulator adapted from ui-prototype/index.html
+  type TabId = "audio" | "photo" | "notes" | "wall";
 
-  let activeTab = $state<"audio" | "photo" | "notes" | "wall">("audio");
+  const TABS: readonly { id: TabId; label: string }[] = [
+    { id: "audio", label: "Track" },
+    { id: "photo", label: "Photo" },
+    { id: "notes", label: "Notes" },
+    { id: "wall", label: "Wall" },
+  ];
+
+  const PHOTOS = [
+    {
+      src: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=800&q=80",
+      alt: "The Neon Velvet onstage during soundcheck in Brooklyn",
+      location: "BABY'S ALL RIGHT · 19:40",
+      caption: "Amp tube blew ten minutes before doors. Borrowed a Twin Reverb from the opener and never looked back.",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80",
+      alt: "Analog synth rig and patch cables before the show",
+      location: "GREEN ROOM · 20:15",
+      caption: "Tape delay warmed up and setlist taped to the floor monitors.",
+    },
+    {
+      src: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=800&q=80",
+      alt: "Crowd silhouette under warm stage lights",
+      location: "ENCORE · 23:05",
+      caption: "Sold-out Tuesday in Williamsburg. Thank you for singing the bridge back to us.",
+    },
+  ];
+
+  const SETLIST = [
+    { num: "01", title: "Static Over Williamsburg" },
+    { num: "02", title: "Glass Highway" },
+    { num: "03", title: "Velvet Delay (Tape Cut)" },
+    { num: "04", title: "Studio Session 04 (Unreleased)" },
+    { num: "05", title: "Late Train to Bedford" },
+  ];
+
+  const ENCORE = [
+    { num: "06", title: "Last Call at Baby's" },
+  ];
+
+  let activeTab = $state<TabId>("audio");
   let isPlaying = $state(false);
-  let playProgress = $state(38); // percentage
+  let isStamped = $state(true);
+  let photoIndex = $state(0);
+  let photoFlipped = $state(false);
   let showTipDrawer = $state(false);
   let showCommentDrawer = $state(false);
   let tipAmount = $state(10);
@@ -14,44 +56,33 @@
   let toastMessage = $state<{ title: string; desc: string } | null>(null);
   let toastTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  // Guestbook comments state
   let comments = $state([
     {
       id: 1,
-      author: "johndoe_99",
-      initials: "JD",
-      color: "linear-gradient(135deg, #01FFC3, #05D9E8)",
+      author: "maya_r",
+      initials: "MR",
+      wasThere: true,
       time: "2h ago",
-      text: "Saw you guys at Baby's All Right! That new track blew my mind. When is it dropping on streaming?",
+      text: "Caught the late set at Baby's. That unreleased track in the middle of the setlist floored the whole room.",
       reply: {
-        author: "The Neon Velvet (Artist)",
+        author: "The Neon Velvet",
         time: "1h ago",
-        text: "Thanks man! Aiming for late November. Still tweaking the fuzz on the bridge.",
+        text: "Appreciate you staying past midnight. Pressing the rough mix to 7-inch this fall.",
       },
     },
     {
       id: 2,
-      author: "sarahj_music",
-      initials: "SJ",
-      color: "linear-gradient(135deg, #FF2A6D, #7928CA)",
+      author: "devon_k",
+      initials: "DK",
+      wasThere: true,
       time: "4h ago",
-      text: "The merch line was insane but the tour zine QR was genius. Scanned it right from the drumhead!",
-      reply: {
-        author: "The Neon Velvet (Artist)",
-        time: "3h ago",
-        text: "So glad you got the digital stub! Keep that one in your wallet.",
-      },
-    },
-    {
-      id: 3,
-      author: "mike_keys",
-      initials: "MK",
-      color: "linear-gradient(135deg, #FF8800, #FF2A6D)",
-      time: "6h ago",
-      text: "What synth did you use on the intro of Track 4? Sounds like a Prophet 6 through an analog delay.",
+      text: "Scanned the sticker on the merch crate before the encore. Finally a ticket stub I won't lose in a coat pocket.",
       reply: null,
     },
   ]);
+
+  const activeIndex = $derived(TABS.findIndex((t) => t.id === activeTab));
+  const currentPhoto = $derived(PHOTOS[photoIndex]);
 
   function triggerToast(title: string, desc: string) {
     if (toastTimeout) clearTimeout(toastTimeout);
@@ -64,11 +95,20 @@
   function togglePlay() {
     isPlaying = !isPlaying;
     if (isPlaying) {
-      triggerToast(
-        "Streaming Demo",
-        "Now playing: Studio Session 04 (Rough Bridge Mix)",
-      );
+      triggerToast("Playing Demo Bounce", "Studio Session 04 (Rough Bridge Mix) — 03:42");
     }
+  }
+
+  function toggleStamp() {
+    isStamped = !isStamped;
+    if (isStamped) {
+      triggerToast("Stub Stamped", "Verified attendance added to My Stubs — Baby's All Right, Brooklyn.");
+    }
+  }
+
+  function nextPhoto() {
+    photoFlipped = false;
+    photoIndex = (photoIndex + 1) % PHOTOS.length;
   }
 
   function handlePresetTip(amount: number) {
@@ -80,7 +120,7 @@
     const val = (e.target as HTMLInputElement).value;
     customTip = val;
     const parsed = parseFloat(val);
-    if (!isNaN(parsed) && parsed > 0) {
+    if (!Number.isNaN(parsed) && parsed > 0) {
       tipAmount = parsed;
     }
   }
@@ -89,1387 +129,1146 @@
     showTipDrawer = false;
     triggerToast(
       "Opens Venmo",
-      `In a real Issue, this opens Venmo to pay $${tipAmount} to The Neon Velvet. Quire takes no cut.`,
+      `In a real Issue, this opens Venmo prefilled for $${tipAmount} to The Neon Velvet. Quire takes no cut.`
     );
   }
 
   function submitComment() {
     if (!newCommentText.trim()) return;
-    comments.unshift({
-      id: Date.now(),
-      author: "you (Fan)",
-      initials: "YOU",
-      color: "linear-gradient(135deg, #01FFC3, #FF2A6D)",
-      time: "Just now",
-      text: newCommentText.trim(),
-      reply: null,
-    });
+    comments = [
+      {
+        id: Date.now(),
+        author: "you",
+        initials: "YO",
+        wasThere: isStamped,
+        time: "Just now",
+        text: newCommentText.trim(),
+        reply: null,
+      },
+      ...comments,
+    ];
     newCommentText = "";
     showCommentDrawer = false;
-    triggerToast(
-      "Mark Left on Wall",
-      "Your note is live on the Brooklyn tour wall!",
-    );
     activeTab = "wall";
+    triggerToast("Signed the Wall", "Your note is live on tonight's Brooklyn issue.");
   }
 </script>
 
-<div class="mockup-wrapper">
-  <!-- Phone Container -->
-  <div class="phone-frame">
-    <!-- Phone Speaker Notch / Status bar -->
-    <Cluster justify="between" align="center" class="phone-status-bar">
-      <span class="status-time">9:41</span>
-      <div class="dynamic-island">
-        <div class="island-camera"></div>
-      </div>
-      <Cluster align="center" gap="2xs" class="status-signals">
-        <span class="signal-dot">●●●</span>
-        <span class="battery-icon">98%</span>
-      </Cluster>
+<div class="simulator-stage">
+  <div class="phone-frame" aria-label="Interactive show-night capsule preview">
+    <!-- Stories-style segmented progress bar -->
+    <div class="story-segments" role="presentation">
+      {#each TABS as tab, idx (tab.id)}
+        <span
+          class="story-segment"
+          data-state={idx < activeIndex ? "done" : idx === activeIndex ? "active" : "upcoming"}
+        ></span>
+      {/each}
+    </div>
+
+    <!-- Minimal editorial issue header -->
+    <Cluster as="header" justify="between" align="center" gap="xs" nowrap class="capsule-header">
+      <Stack gap="none" class="capsule-identity">
+        <span class="capsule-artist">The Neon Velvet</span>
+        <span class="capsule-meta">BABY'S ALL RIGHT · OCT 12</span>
+      </Stack>
+      <span class="capsule-issue-tag">NO. 014</span>
     </Cluster>
 
-    <!-- Top Header Bar -->
-    <Cluster as="header" justify="between" align="center" class="zine-header">
-      <Cluster align="center" gap="2xs" class="brand-wrap">
-        <span class="brand-text">QUIRE.</span>
-        <span class="live-indicator">
-          <span class="pulse-dot"></span> LIVE ZINE
-        </span>
-      </Cluster>
-      <a href="/login" class="login-chip">Artist Login</a>
-    </Cluster>
-
-    <!-- Subnav Tabs -->
+    <!-- Section Switcher -->
     <Cluster
       as="nav"
       distributeEqually
-      gap="2xs"
-      class="zine-nav-tabs"
+      gap="3xs"
+      class="capsule-tabs"
       aria-label="Zine Sections"
     >
+      {#each TABS as tab (tab.id)}
+        <button
+          type="button"
+          class="capsule-tab-btn"
+          class:active={activeTab === tab.id}
+          aria-pressed={activeTab === tab.id}
+          onclick={() => (activeTab = tab.id)}
+        >
+          {tab.label}
+        </button>
+      {/each}
+    </Cluster>
+
+    <!-- Main Page Viewport -->
+    <div class="capsule-viewport">
+      {#if activeTab === "audio"}
+        <article class="card-page card-audio">
+          <div class="audio-art-backdrop" aria-hidden="true"></div>
+          <Stack justify="between" gap="md" class="card-audio-inner">
+            <Cluster justify="between" align="center" gap="xs">
+              <span class="mono-kicker">UNRELEASED BOUNCE</span>
+              <span class="mono-duration">03:42</span>
+            </Cluster>
+
+            <Stack gap="sm" class="audio-bottom-block">
+              <Stack gap="3xs">
+                <span class="mono-track-label">RECORDED AT SOUNDCHECK</span>
+                <h3 class="card-headline">Studio Session 04</h3>
+                <p class="card-subcopy">Rough bridge mix — live room mic + Prophet 6.</p>
+              </Stack>
+
+              <div class="studio-player">
+                <Cluster align="center" gap="sm" nowrap>
+                  <button
+                    type="button"
+                    class="play-btn"
+                    onclick={togglePlay}
+                    aria-label={isPlaying ? "Pause audio preview" : "Play audio preview"}
+                  >
+                    {#if isPlaying}
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="6" y="5" width="4" height="14" />
+                        <rect x="14" y="5" width="4" height="14" />
+                      </svg>
+                    {:else}
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <polygon points="7 5 19 12 7 19" />
+                      </svg>
+                    {/if}
+                  </button>
+
+                  <Stack gap="3xs" class="player-track-wrap">
+                    <div class="waveform-strip" class:playing={isPlaying} aria-hidden="true">
+                      <span class="wave-bar bar-1"></span>
+                      <span class="wave-bar bar-2"></span>
+                      <span class="wave-bar bar-3"></span>
+                      <span class="wave-bar bar-4"></span>
+                      <span class="wave-bar bar-5"></span>
+                      <span class="wave-bar bar-6"></span>
+                      <span class="wave-bar bar-7"></span>
+                      <span class="wave-bar bar-8"></span>
+                      <span class="wave-bar bar-9"></span>
+                      <span class="wave-bar bar-10"></span>
+                      <span class="wave-bar bar-11"></span>
+                      <span class="wave-bar bar-12"></span>
+                    </div>
+                    <Cluster justify="between" align="center" class="player-times">
+                      <span>{isPlaying ? "01:29" : "00:00"}</span>
+                      <span>24-BIT DEMO</span>
+                    </Cluster>
+                  </Stack>
+                </Cluster>
+              </div>
+            </Stack>
+          </Stack>
+        </article>
+      {:else if activeTab === "photo"}
+        <article class="card-page card-photo">
+          <Stack gap="sm" class="card-photo-inner">
+            <Cluster justify="between" align="center" gap="xs">
+              <span class="mono-kicker">ROLL 01 · SOUNDCHECK</span>
+              <span class="mono-duration">0{photoIndex + 1} / 0{PHOTOS.length}</span>
+            </Cluster>
+
+            <button
+              type="button"
+              class="polaroid-stage-card"
+              class:is-flipped={photoFlipped}
+              onclick={() => (photoFlipped = !photoFlipped)}
+              aria-label={photoFlipped ? "Flip polaroid back to photo" : "Flip polaroid to read note"}
+            >
+              {#if !photoFlipped}
+                <div class="polaroid-photo-frame">
+                  <img src={currentPhoto.src} alt={currentPhoto.alt} />
+                </div>
+                <Cluster justify="between" align="center" gap="xs" nowrap class="polaroid-foot">
+                  <span class="polaroid-loc">{currentPhoto.location}</span>
+                  <span class="polaroid-flip-hint">Flip</span>
+                </Cluster>
+              {:else}
+                <Stack justify="between" gap="md" class="polaroid-back">
+                  <span class="polaroid-loc">{currentPhoto.location}</span>
+                  <p class="polaroid-note">"{currentPhoto.caption}"</p>
+                  <span class="polaroid-flip-hint">Tap for front</span>
+                </Stack>
+              {/if}
+            </button>
+
+            <Stack gap="3xs">
+              <Cluster justify="between" align="center" gap="xs" nowrap>
+                <h3 class="card-headline card-headline-compact">Backstage Polaroids</h3>
+                <button type="button" class="btn-next-shot" onclick={nextPhoto}>
+                  Next shot
+                </button>
+              </Cluster>
+              <p class="card-subcopy">Tap the print for the note, or deal the next frame.</p>
+            </Stack>
+          </Stack>
+        </article>
+      {:else if activeTab === "notes"}
+        <article class="card-page card-notes">
+          <Stack gap="sm" class="card-notes-inner">
+            <Cluster justify="between" align="center" gap="xs">
+              <span class="mono-kicker">TONIGHT'S SETLIST</span>
+              <span class="mono-duration">DOORS 20:00</span>
+            </Cluster>
+
+            <h3 class="card-headline card-headline-compact">Brooklyn Night One</h3>
+
+            <div class="notes-scrollable-area">
+              <ol class="setlist-rows">
+                {#each SETLIST as song (song.num)}
+                  <li class="setlist-row">
+                    <span class="setlist-num">{song.num}</span>
+                    <span class="setlist-title">{song.title}</span>
+                  </li>
+                {/each}
+              </ol>
+
+              <div class="encore-divider">
+                <span>ENCORE</span>
+              </div>
+
+              <ol class="setlist-rows" start={6}>
+                {#each ENCORE as song (song.num)}
+                  <li class="setlist-row">
+                    <span class="setlist-num">{song.num}</span>
+                    <span class="setlist-title">{song.title}</span>
+                  </li>
+                {/each}
+              </ol>
+
+              <p class="liner-note">
+                Printed and stamped at the merch table. Scan within 48 hours of doors to lock this night into your stub collection.
+              </p>
+            </div>
+          </Stack>
+        </article>
+      {:else}
+        <article class="card-page card-wall">
+          <Stack gap="sm" class="card-wall-inner">
+            <Cluster justify="between" align="center" gap="xs">
+              <h3 class="card-headline card-headline-compact">Show Wall</h3>
+              <button
+                type="button"
+                class="btn-sign-wall"
+                onclick={() => (showCommentDrawer = true)}
+              >
+                Sign Wall
+              </button>
+            </Cluster>
+
+            <div class="wall-feed">
+              {#each comments as comment (comment.id)}
+                <div class="wall-entry">
+                  <Cluster justify="between" align="center" gap="xs">
+                    <Cluster align="center" gap="2xs">
+                      <span class="wall-avatar">{comment.initials}</span>
+                      <span class="wall-handle">{comment.author}</span>
+                      {#if comment.wasThere}
+                        <span class="wall-verified">WAS THERE</span>
+                      {/if}
+                    </Cluster>
+                    <span class="wall-time">{comment.time}</span>
+                  </Cluster>
+                  <p class="wall-body">{comment.text}</p>
+                  {#if comment.reply}
+                    <div class="wall-reply">
+                      <span class="wall-reply-label">{comment.reply.author} · Artist</span>
+                      <p class="wall-reply-body">{comment.reply.text}</p>
+                    </div>
+                  {/if}
+                </div>
+              {/each}
+            </div>
+          </Stack>
+        </article>
+      {/if}
+    </div>
+
+    <!-- Bottom Action Bar: Stamp Stub (Primary Hook) + 1-Tap Tip (Secondary) -->
+    <Cluster justify="between" align="center" gap="xs" class="capsule-footer">
       <button
         type="button"
-        class="nav-tab-btn"
-        class:active={activeTab === "audio"}
-        onclick={() => (activeTab = "audio")}
+        class="btn-stamp-toggle"
+        class:is-stamped={isStamped}
+        aria-pressed={isStamped}
+        onclick={toggleStamp}
       >
-        Track
+        <span class="stamp-dot" aria-hidden="true"></span>
+        <span>{isStamped ? "Stamped · #0142" : "Claim Stub"}</span>
       </button>
+
       <button
         type="button"
-        class="nav-tab-btn"
-        class:active={activeTab === "photo"}
-        onclick={() => (activeTab = "photo")}
+        class="btn-tip-trigger"
+        onclick={() => (showTipDrawer = true)}
       >
-        Photo
-      </button>
-      <button
-        type="button"
-        class="nav-tab-btn"
-        class:active={activeTab === "notes"}
-        onclick={() => (activeTab = "notes")}
-      >
-        Notes
-      </button>
-      <button
-        type="button"
-        class="nav-tab-btn"
-        class:active={activeTab === "wall"}
-        onclick={() => (activeTab = "wall")}
-      >
-        Wall
+        1-Tap Tip
       </button>
     </Cluster>
 
-    <!-- Main Screen Body -->
-    <main class="zine-screen-body">
-      {#if activeTab === "audio"}
-        <!-- Card 1: Audio / Demo -->
-        <div class="card-page audio-card">
-          <div class="card-bg-image audio-card-bg">
-            <div class="card-dark-scrim"></div>
-          </div>
-
-          <!-- Play / Pause Center Overlay -->
-          <Stack gap="2xs" align="center" class="media-center-action">
-            <button
-              type="button"
-              class="play-circle-btn"
-              class:playing={isPlaying}
-              onclick={togglePlay}
-              aria-label={isPlaying ? "Pause audio demo" : "Play audio demo"}
-            >
-              {#if isPlaying}
-                <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="6" y="4" width="4" height="16" rx="2" />
-                  <rect x="14" y="4" width="4" height="16" rx="2" />
-                </svg>
-              {:else}
-                <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              {/if}
-            </button>
-            <span class="play-hint-text">
-              {isPlaying ? "TAP TO PAUSE" : "TAP TO LISTEN"}
-            </span>
-          </Stack>
-
-          <!-- Bottom Meta & Controls -->
-          <Stack gap="xs" class="card-bottom-content">
-            <Cluster align="center" gap="xs" class="meta-row">
-              <span class="meta-tag mint">OCT 12</span>
-              <span class="meta-tag muted">BROOKLYN, NY</span>
-              <span class="time-stamp"
-                >{isPlaying ? "01:24" : "00:00"} / 03:42</span
-              >
-            </Cluster>
-
-            <Stack gap="3xs">
-              <h2 class="card-headline">Studio Session 04</h2>
-              <p class="card-subtext">
-                Rough mix of the new bridge from Greenpoint rehearsal. Needs
-                more fuzz.
-              </p>
-            </Stack>
-
-            <!-- Animated Equalizer Waveform -->
-            <Stack gap="2xs" class="audio-waveform-row">
-              <div class="waveform-bars" class:animating={isPlaying}>
-                <span style="--h: 40%"></span>
-                <span style="--h: 75%"></span>
-                <span style="--h: 100%"></span>
-                <span style="--h: 60%"></span>
-                <span style="--h: 85%"></span>
-                <span style="--h: 50%"></span>
-                <span style="--h: 90%"></span>
-                <span style="--h: 65%"></span>
-                <span style="--h: 40%"></span>
-                <span style="--h: 80%"></span>
-                <span style="--h: 95%"></span>
-                <span style="--h: 70%"></span>
-                <span style="--h: 55%"></span>
-                <span style="--h: 90%"></span>
-                <span style="--h: 45%"></span>
-                <span style="--h: 60%"></span>
-              </div>
-              <div class="track-progress-bar">
-                <div
-                  class="track-progress-fill"
-                  style="inline-size: {isPlaying ? playProgress : 15}%;"
-                ></div>
-              </div>
-            </Stack>
-
-            <!-- Action Buttons -->
-            <Cluster distributeEqually gap="2xs" class="action-grid">
-              <button
-                type="button"
-                class="action-btn tip-btn"
-                onclick={() => (showTipDrawer = true)}
-              >
-                <svg
-                  class="action-svg pink-svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <polygon
-                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-                  />
-                </svg>
-                <span>1-Tap Tip</span>
-              </button>
-
-              <button
-                type="button"
-                class="action-btn comment-btn"
-                onclick={() => (activeTab = "wall")}
-              >
-                <svg
-                  class="action-svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
-                  />
-                </svg>
-                <span>{comments.length} Notes</span>
-              </button>
-            </Cluster>
-          </Stack>
-        </div>
-      {:else if activeTab === "photo"}
-        <!-- Card 2: Tour Photo Diary -->
-        <div class="card-page photo-card">
-          <div class="card-bg-image photo-card-bg">
-            <div class="card-dark-scrim"></div>
-          </div>
-
-          <div class="top-film-label">
-            <span>35MM FILM STUB</span>
-          </div>
-
-          <Stack gap="xs" class="card-bottom-content">
-            <Cluster align="center" gap="xs" class="meta-row">
-              <span class="meta-tag mint">OCT 10</span>
-              <span class="meta-tag muted">CHICAGO</span>
-              <span class="meta-tag cyan">SOLD OUT</span>
-            </Cluster>
-
-            <Stack gap="3xs">
-              <h2 class="card-headline">Tour Diary: CHI</h2>
-              <p class="card-subtext">
-                Sold out the Metro. You animals. First night playing the
-                unreleased second set.
-              </p>
-            </Stack>
-
-            <Cluster distributeEqually gap="2xs" class="action-grid">
-              <button
-                type="button"
-                class="action-btn tip-btn"
-                onclick={() => (showTipDrawer = true)}
-              >
-                <svg
-                  class="action-svg pink-svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <polygon
-                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-                  />
-                </svg>
-                <span>Tip Artist</span>
-              </button>
-
-              <button
-                type="button"
-                class="action-btn comment-btn"
-                onclick={() => (activeTab = "wall")}
-              >
-                <svg
-                  class="action-svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
-                  />
-                </svg>
-                <span>Leave Memory</span>
-              </button>
-            </Cluster>
-          </Stack>
-        </div>
-      {:else if activeTab === "notes"}
-        <!-- Card 3: Deep Cut Liner Notes -->
-        <div class="card-page notes-card">
-          <Stack gap="sm" class="notes-scrollable-area">
-            <Cluster align="center" gap="xs" class="meta-row">
-              <span class="meta-tag mint">OCT 14</span>
-              <span class="meta-tag muted">LINER NOTES</span>
-            </Cluster>
-
-            <h2 class="notes-title">Thoughts on the New Record</h2>
-
-            <Stack gap="xs" class="notes-prose">
-              <p>
-                Been locked in the studio for the last three weeks. The energy
-                here is different. We stripped back a lot of the heavy
-                production we leaned on for the last album. Everything feels
-                more raw, more intentional.
-              </p>
-              <p>
-                Yesterday, we recorded an acoustic progression that just
-                appeared out of nowhere. No click track, just playing to the
-                room. It has this haunting quality that I can't shake. I think
-                it's going to be the opening track.
-              </p>
-              <p>
-                I want this record to feel like you're sitting in the room with
-                us. No polish, just the truth. Thanks to everyone who's been
-                supporting the tour and tipping through Quire.
-              </p>
-            </Stack>
-          </Stack>
-
-          <div class="card-bottom-fixed">
-            <Cluster distributeEqually gap="2xs" class="action-grid">
-              <button
-                type="button"
-                class="action-btn tip-btn"
-                onclick={() => (showTipDrawer = true)}
-              >
-                <svg
-                  class="action-svg pink-svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <polygon
-                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-                  />
-                </svg>
-                <span>Support Studio</span>
-              </button>
-              <button
-                type="button"
-                class="action-btn comment-btn"
-                onclick={() => (activeTab = "wall")}
-              >
-                <svg
-                  class="action-svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
-                  />
-                </svg>
-                <span>Reply to Band</span>
-              </button>
-            </Cluster>
-          </div>
-        </div>
-      {:else if activeTab === "wall"}
-        <!-- Card 4: Digital Guestbook Wall -->
-        <div class="card-page wall-card">
-          <Stack gap="3xs" class="wall-header-area">
-            <Cluster align="center" gap="xs" class="meta-row">
-              <span class="meta-tag cyan">COMMUNITY WALL</span>
-              <span class="meta-tag muted">{comments.length} ENTRIES</span>
-            </Cluster>
-            <h2 class="wall-title">Digital Guestbook</h2>
-            <p class="wall-sub">
-              Read the wall or leave your own mark on tonight's gig.
-            </p>
-          </Stack>
-
-          <!-- Comments List -->
-          <Stack gap="sm" class="wall-feed-scroll">
-            {#each comments as c (c.id)}
-              <Cluster align="start" gap="2xs" nowrap class="fan-comment-item">
-                <div class="fan-avatar" style="background: {c.color};">
-                  {c.initials}
-                </div>
-                <Stack gap="3xs" class="fan-content">
-                  <Cluster align="baseline" gap="2xs" class="fan-meta">
-                    <span class="fan-name">{c.author}</span>
-                    <span class="fan-time">{c.time}</span>
-                  </Cluster>
-                  <div class="fan-bubble">
-                    {c.text}
-                  </div>
-
-                  {#if c.reply}
-                    <Stack gap="3xs" class="artist-reply-block">
-                      <Cluster
-                        align="center"
-                        gap="3xs"
-                        class="artist-verified-row"
-                      >
-                        <span class="verified-icon">✓</span>
-                        <span class="artist-reply-name">{c.reply.author}</span>
-                        <span class="artist-reply-time">{c.reply.time}</span>
-                      </Cluster>
-                      <div class="artist-reply-bubble">
-                        {c.reply.text}
-                      </div>
-                    </Stack>
-                  {/if}
-                </Stack>
-              </Cluster>
-            {/each}
-          </Stack>
-
-          <div class="card-bottom-fixed">
-            <button
-              type="button"
-              class="action-btn sign-wall-full"
-              onclick={() => (showCommentDrawer = true)}
-            >
-              <svg
-                class="action-svg cyan-svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M12 20h9" />
-                <path
-                  d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
-                />
-              </svg>
-              <span>Sign the Guestbook</span>
-            </button>
-          </div>
-        </div>
-      {/if}
-    </main>
-
-    <!-- Bottom Drawer: Support / Tip Modal -->
+    <!-- Tip Bottom Sheet -->
     {#if showTipDrawer}
-      <button
-        type="button"
-        class="drawer-scrim"
-        onclick={() => (showTipDrawer = false)}
-        aria-label="Close drawer"
-      ></button>
-      <Stack gap="xs" class="slide-drawer glass-drawer">
-        <div class="drawer-handle"></div>
-        <Cluster justify="between" align="center" class="drawer-header">
-          <h3 class="drawer-title">Support The Neon Velvet</h3>
-          <button
-            type="button"
-            class="drawer-close"
-            onclick={() => (showTipDrawer = false)}
-            aria-label="Close">✕</button
-          >
-        </Cluster>
-        <p class="drawer-sub">
-          Directly fund studio recording time & van gas. 100% direct to artist.
-        </p>
+      <div class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sim-tip-title">
+        <div class="sheet-panel">
+          <Stack gap="sm">
+            <Cluster justify="between" align="center" gap="xs">
+              <Stack gap="none">
+                <span class="mono-kicker">DIRECT VENMO</span>
+                <h4 id="sim-tip-title" class="sheet-heading">Support The Neon Velvet</h4>
+              </Stack>
+              <button
+                type="button"
+                class="sheet-close"
+                onclick={() => (showTipDrawer = false)}
+              >
+                Close
+              </button>
+            </Cluster>
 
-        <!-- Tip Presets -->
-        <Cluster distributeEqually gap="2xs" class="tip-preset-grid">
-          {#each [3, 5, 10, 25] as amount}
+            <p class="sheet-copy">
+              Opens Venmo prefilled with the artist's handle. Quire takes no cut and never touches the money.
+            </p>
+
+            <Cluster gap="2xs" class="tip-presets">
+              {#each [3, 5, 10, 20] as amt (amt)}
+                <button
+                  type="button"
+                  class="tip-preset-btn"
+                  class:selected={tipAmount === amt && !customTip}
+                  onclick={() => handlePresetTip(amt)}
+                >
+                  ${amt}
+                </button>
+              {/each}
+            </Cluster>
+
+            <label class="tip-custom-wrap">
+              <span class="visually-hidden">Custom tip amount in dollars</span>
+              <input
+                type="number"
+                min="2"
+                max="500"
+                step="1"
+                placeholder="Other amount ($2–$500)"
+                value={customTip}
+                oninput={handleCustomTipChange}
+                class="tip-custom-input"
+              />
+            </label>
+
+            <button type="button" class="sheet-submit-btn" onclick={submitTip}>
+              Open Venmo · ${tipAmount}
+            </button>
+          </Stack>
+        </div>
+      </div>
+    {/if}
+
+    <!-- Comment Bottom Sheet -->
+    {#if showCommentDrawer}
+      <div class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sim-wall-title">
+        <div class="sheet-panel">
+          <Stack gap="sm">
+            <Cluster justify="between" align="center" gap="xs">
+              <h4 id="sim-wall-title" class="sheet-heading">Sign Tonight's Wall</h4>
+              <button
+                type="button"
+                class="sheet-close"
+                onclick={() => (showCommentDrawer = false)}
+              >
+                Close
+              </button>
+            </Cluster>
+
+            <textarea
+              rows="3"
+              placeholder="Leave a note for the band from tonight's show..."
+              bind:value={newCommentText}
+              class="wall-textarea"
+            ></textarea>
+
             <button
               type="button"
-              class="tip-chip"
-              class:selected={tipAmount === amount && !customTip}
-              onclick={() => handlePresetTip(amount)}
+              class="sheet-submit-btn"
+              disabled={!newCommentText.trim()}
+              onclick={submitComment}
             >
-              ${amount}
+              Post to Wall
             </button>
-          {/each}
-        </Cluster>
-
-        <!-- Custom Tip Input -->
-        <div class="custom-tip-wrapper">
-          <span class="currency-symbol">$</span>
-          <input
-            type="number"
-            placeholder="Custom Amount"
-            value={customTip}
-            oninput={handleCustomTipChange}
-            min="1"
-            class="custom-tip-input"
-          />
+          </Stack>
         </div>
-
-        <button type="button" class="btn-checkout-primary" onclick={submitTip}>
-          Tip ${tipAmount} with Venmo →
-        </button>
-      </Stack>
+      </div>
     {/if}
 
-    <!-- Bottom Drawer: Add Note Modal -->
-    {#if showCommentDrawer}
-      <button
-        type="button"
-        class="drawer-scrim"
-        onclick={() => (showCommentDrawer = false)}
-        aria-label="Close drawer"
-      ></button>
-      <Stack gap="xs" class="slide-drawer glass-drawer">
-        <div class="drawer-handle"></div>
-        <Cluster justify="between" align="center" class="drawer-header">
-          <h3 class="drawer-title">Leave Your Mark</h3>
-          <button
-            type="button"
-            class="drawer-close"
-            onclick={() => (showCommentDrawer = false)}
-            aria-label="Close">✕</button
-          >
-        </Cluster>
-        <p class="drawer-sub">
-          Write a note for tonight's wall. The band reads every single one.
-        </p>
-
-        <textarea
-          bind:value={newCommentText}
-          placeholder="Say something to the band, mention your favorite song, or show love from your city..."
-          rows="3"
-          class="comment-textarea"></textarea>
-
-        <button
-          type="button"
-          class="btn-checkout-primary mint-theme"
-          onclick={submitComment}
-        >
-          Post Note to Wall →
-        </button>
-      </Stack>
-    {/if}
-
-    <!-- Toast Notification -->
+    <!-- Live Status Toast -->
     {#if toastMessage}
-      <div class="in-phone-toast">
-        <div class="toast-title">{toastMessage.title}</div>
-        <div class="toast-desc">{toastMessage.desc}</div>
+      <div class="capsule-toast" role="status" aria-live="polite">
+        <strong class="toast-title">{toastMessage.title}</strong>
+        <span class="toast-desc">{toastMessage.desc}</span>
       </div>
     {/if}
   </div>
 </div>
 
 <style>
-  .mockup-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  .simulator-stage {
     inline-size: 100%;
-    perspective: 1000px;
+    max-inline-size: 24.5rem;
+    margin-inline: auto;
   }
 
   .phone-frame {
     position: relative;
     inline-size: 100%;
-    max-inline-size: var(--preview-inline-size);
-    /* A minimum, not a fixed height: with enlarged text the phone grows instead of
-       hiding a card's headline below its fold (WCAG 1.4.4, B1-T24). */
-    min-block-size: var(--preview-block-size);
-    background: #090710;
-    border-radius: 44px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow:
-      0 25px 70px -15px rgba(0, 0, 0, 0.8),
-      0 0 50px -10px rgba(5, 217, 232, 0.25),
-      inset 0 0 0 2px rgba(255, 255, 255, 0.05);
-    overflow: hidden;
+    min-block-size: 37rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 18px;
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-xs);
     display: flex;
     flex-direction: column;
-    user-select: none;
+    gap: var(--space-xs);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(242, 240, 236, 0.08);
+    overflow: hidden;
   }
 
-  /* Top Status bar */
-  :global(.phone-status-bar) {
-    padding-block-start: var(--space-2xs);
+  /* Stories Progress Segments */
+  .story-segments {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3xs);
+  }
+
+  .story-segment {
+    block-size: 2px;
+    border-radius: 2px;
+    background: rgba(242, 240, 236, 0.16);
+    transition: background-color 0.2s ease;
+  }
+
+  .story-segment[data-state="done"] {
+    background: rgba(242, 240, 236, 0.55);
+  }
+
+  .story-segment[data-state="active"] {
+    background: var(--highlight);
+  }
+
+  /* Issue Header */
+  :global(.capsule-header) {
     padding-block-end: var(--space-3xs);
-    padding-inline: var(--space-m);
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  :global(.capsule-identity) {
+    min-inline-size: 0;
+  }
+
+  .capsule-artist {
+    font-family: var(--font-display);
+    font-size: var(--text-lead);
+    line-height: var(--leading-tight);
+    color: var(--paper);
+  }
+
+  .capsule-meta {
+    font-family: var(--font-mono);
     font-size: var(--text-meta);
-    font-weight: var(--weight-semibold);
-    color: #e4e4e7;
-    z-index: 50;
-  }
-
-  .status-time {
-    letter-spacing: var(--tracking-snug);
-  }
-
-  .dynamic-island {
-    inline-size: 80px;
-    block-size: 18px;
-    background: #000;
-    border-radius: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .island-camera {
-    inline-size: 7px;
-    block-size: 7px;
-    background: #151124;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-  }
-
-  :global(.status-signals) {
-    font-size: var(--text-meta);
-    color: #a1a1aa;
-  }
-
-  /* Zine Header */
-  :global(.zine-header) {
-    padding-block: var(--space-2xs);
-    padding-inline: var(--space-s);
-    z-index: 40;
-  }
-
-  .brand-text {
-    font-size: var(--text-ui);
-    font-weight: var(--weight-heavy);
-    letter-spacing: var(--tracking-snug);
-    color: #05d9e8;
-    text-shadow: 0 0 10px rgba(5, 217, 232, 0.5);
-  }
-
-  .live-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3xs);
-    font-size: var(--text-meta);
-    font-weight: var(--weight-bold);
-    color: #01ffc3;
-    letter-spacing: var(--tracking-wide);
-  }
-
-  .pulse-dot {
-    inline-size: 5px;
-    block-size: 5px;
-    background: #01ffc3;
-    border-radius: 50%;
-    box-shadow: 0 0 6px #01ffc3;
-    animation: pulse 1.8s infinite;
-  }
-
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.4;
-      transform: scale(0.8);
-    }
-  }
-
-  .login-chip {
-    font-size: var(--text-meta);
-    font-weight: var(--weight-semibold);
-    color: #d4d4d8;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    padding-block: var(--space-3xs);
-    padding-inline: var(--space-2xs);
-    border-radius: 9999px;
-    text-decoration: none;
-    transition: all 0.2s;
-  }
-
-  .login-chip:hover {
-    background: rgba(255, 255, 255, 0.16);
-    color: #ffffff;
-  }
-
-  /* Nav Tabs */
-  :global(.zine-nav-tabs) {
-    padding-block-start: var(--space-3xs);
-    padding-block-end: var(--space-2xs);
-    padding-inline: var(--space-s);
-    z-index: 40;
-    background: linear-gradient(
-      to bottom,
-      rgba(9, 7, 16, 0.95),
-      rgba(9, 7, 16, 0.7)
-    );
-  }
-
-  .nav-tab-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-3xs);
-    padding-block: var(--space-compact);
-    padding-inline: var(--space-3xs);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-    color: #a1a1aa;
-    font-size: var(--text-meta);
-    font-weight: var(--weight-semibold);
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .nav-tab-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #f4f4f5;
-  }
-
-  .nav-tab-btn.active {
-    background: rgba(5, 217, 232, 0.14);
-    border-color: rgba(5, 217, 232, 0.45);
-    color: #05d9e8;
-    box-shadow: 0 0 12px rgba(5, 217, 232, 0.2);
-  }
-
-  /* Main screen body */
-  .zine-screen-body {
-    flex: 1 0 auto;
-    min-block-size: 0;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .card-page {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: safe flex-end;
-    overflow-y: auto;
-  }
-
-  /* The Track and Photo cards fill the screen and grow with their content, so enlarged
-     text lengthens the phone rather than pushing the headline out of view. At normal text
-     size their content fits, so they fill the same box as before. Notes and Wall keep their
-     own scrolling lists inside the fixed screen. */
-  .card-page.audio-card,
-  .card-page.photo-card {
-    position: relative;
-    inset: auto;
-    flex: 1 0 auto;
-    overflow-y: visible;
-  }
-
-  .card-bg-image {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-  }
-
-  .audio-card-bg {
-    background-image: url("https://images.unsplash.com/photo-1598387181032-a3103a2db5b3?auto=format&fit=crop&q=80&w=800");
-  }
-
-  .photo-card-bg {
-    background-image: url("https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=800");
-  }
-
-  .card-dark-scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      #090710 20%,
-      rgba(9, 7, 16, 0.6) 60%,
-      rgba(9, 7, 16, 0.3) 100%
-    );
-  }
-
-  /* Media center play action */
-  :global(.media-center-action) {
-    position: relative;
-    flex-shrink: 0;
-    margin-block: auto;
-    padding-block: var(--space-m);
-    z-index: 20;
-  }
-
-  .play-circle-btn {
-    inline-size: 64px;
-    block-size: 64px;
-    border-radius: 50%;
-    background: rgba(21, 17, 36, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(16px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-    cursor: pointer;
-    box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.6),
-      0 0 25px rgba(5, 217, 232, 0.35);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .play-circle-btn:hover {
-    transform: scale(1.08);
-    border-color: #05d9e8;
-    box-shadow:
-      0 10px 36px rgba(0, 0, 0, 0.7),
-      0 0 35px rgba(5, 217, 232, 0.6);
-  }
-
-  .play-circle-btn.playing {
-    background: rgba(5, 217, 232, 0.2);
-    border-color: #05d9e8;
-    color: #05d9e8;
-  }
-
-  .icon-svg {
-    inline-size: 28px;
-    block-size: 28px;
-  }
-
-  .play-hint-text {
-    font-size: var(--text-meta);
-    font-weight: var(--weight-bold);
-    letter-spacing: var(--tracking-wide);
-    color: #e4e4e7;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-  }
-
-  /* Card bottom content */
-  :global(.card-bottom-content) {
-    position: relative;
-    flex-shrink: 0;
-    z-index: 25;
-    padding-block-start: var(--space-s);
-    padding-block-end: var(--space-s);
-    padding-inline: var(--space-s);
-    background: linear-gradient(to top, #090710 75%, transparent 100%);
-  }
-
-  .meta-tag {
-    font-size: var(--text-meta);
-    font-weight: var(--weight-bold);
     letter-spacing: var(--tracking-label);
+    color: var(--ink-muted);
     text-transform: uppercase;
   }
 
-  .meta-tag.mint {
-    color: #01ffc3;
-  }
-
-  .meta-tag.cyan {
-    color: #05d9e8;
-  }
-
-  .meta-tag.muted {
-    color: #a1a1aa;
-  }
-
-  .time-stamp {
+  .capsule-issue-tag {
+    font-family: var(--font-mono);
     font-size: var(--text-meta);
-    font-weight: var(--weight-semibold);
-    color: #05d9e8;
-    margin-inline-start: auto;
-    font-variant-numeric: tabular-nums;
+    color: var(--highlight);
+    border: 1px solid var(--highlight-border);
+    padding-block: var(--space-4xs);
+    padding-inline: var(--space-2xs);
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* Section Tabs */
+  :global(.capsule-tabs) {
+    background: var(--bg-void);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    padding-block: var(--space-4xs);
+    padding-inline: var(--space-4xs);
+  }
+
+  .capsule-tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding-block: var(--space-compact);
+    padding-inline: var(--space-2xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .capsule-tab-btn:hover {
+    color: var(--paper);
+  }
+
+  .capsule-tab-btn.active {
+    background: var(--bg-elevated);
+    border-color: var(--hairline-strong);
+    color: var(--paper);
+  }
+
+  /* Main Viewport & Cards */
+  .capsule-viewport {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .card-page {
+    position: relative;
+    flex: 1 1 auto;
+    min-block-size: 23rem;
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    background: var(--bg-void);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mono-kicker {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    color: var(--highlight);
+    text-transform: uppercase;
+  }
+
+  .mono-duration,
+  .mono-track-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-label);
+    color: var(--ink-muted);
+    text-transform: uppercase;
   }
 
   .card-headline {
-    font-size: var(--text-heading-sm);
-    font-weight: var(--weight-heavy);
-    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: var(--text-heading);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-tight);
+    color: var(--paper);
     letter-spacing: var(--tracking-snug);
-    margin: 0;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
   }
 
-  .card-subtext {
-    font-size: var(--text-body);
+  .card-headline-compact {
+    font-size: var(--text-heading-sm);
+  }
+
+  .card-subcopy {
+    font-size: var(--text-small);
     line-height: var(--leading-snug);
-    color: #a1a1aa;
-    margin: 0;
+    color: var(--ink-muted);
   }
 
-  /* Waveform visualizer */
-  :global(.audio-waveform-row) {
-    padding-block: var(--space-2xs);
+  /* Track Card */
+  .card-audio {
+    background-color: #0e0e10;
+  }
+
+  .audio-art-backdrop {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to bottom, rgba(10, 10, 11, 0.55) 0%, rgba(10, 10, 11, 0.35) 38%, rgba(10, 10, 11, 0.96) 78%),
+      url("https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80");
+    background-size: cover;
+    background-position: center;
+    filter: grayscale(25%) contrast(1.06);
+  }
+
+  :global(.card-audio-inner) {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    padding-block: var(--space-s);
+    padding-inline: var(--space-s);
+  }
+
+  :global(.audio-bottom-block) {
+    margin-block-start: auto;
+  }
+
+  .studio-player {
+    background: rgba(10, 10, 11, 0.85);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 8px;
+    padding-block: var(--space-xs);
     padding-inline: var(--space-xs);
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
   }
 
-  .waveform-bars {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    block-size: 22px;
-    gap: var(--space-4xs);
-  }
-
-  .waveform-bars span {
-    flex: 1;
-    background: rgba(5, 217, 232, 0.35);
-    border-radius: 2px;
-    block-size: var(--h);
-    transition:
-      block-size 0.2s ease,
-      background 0.2s ease;
-  }
-
-  .waveform-bars.animating span {
-    background: #05d9e8;
-    animation: eqBounce 0.8s ease-in-out infinite alternate;
-  }
-
-  .waveform-bars.animating span:nth-child(even) {
-    animation-duration: 0.6s;
-    animation-delay: 0.15s;
-  }
-  .waveform-bars.animating span:nth-child(3n) {
-    animation-duration: 0.9s;
-    animation-delay: 0.3s;
-  }
-
-  @keyframes eqBounce {
-    0% {
-      block-size: 25%;
-    }
-    100% {
-      block-size: 95%;
-    }
-  }
-
-  .track-progress-bar {
-    inline-size: 100%;
-    block-size: 3px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-
-  .track-progress-fill {
-    block-size: 100%;
-    background: linear-gradient(90deg, #05d9e8, #01ffc3);
-    transition: inline-size 0.3s ease;
-  }
-
-  .action-btn {
-    min-block-size: var(--control-size);
-    padding-block: var(--space-compact);
-    padding-inline: var(--space-2xs);
-    border-radius: 12px;
-    display: flex;
+  .play-btn {
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 50%;
+    border: none;
+    background: var(--paper);
+    color: var(--ink);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-compact);
-    font-size: var(--text-small);
-    font-weight: var(--weight-bold);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: transform 0.15s ease, background-color 0.15s ease;
   }
 
-  .tip-btn {
-    background: rgba(255, 42, 109, 0.12);
-    border: 1px solid rgba(255, 42, 109, 0.35);
-    color: #ffffff;
+  .play-btn:hover {
+    background: var(--highlight);
+    transform: scale(1.03);
   }
 
-  .tip-btn:hover {
-    background: rgba(255, 42, 109, 0.24);
-    border-color: #ff2a6d;
-    box-shadow: 0 0 16px rgba(255, 42, 109, 0.4);
-    transform: translateY(-1px);
+  .play-btn svg {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
   }
 
-  .comment-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #e4e4e7;
+  :global(.player-track-wrap) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
   }
 
-  .comment-btn:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.3);
-    transform: translateY(-1px);
+  .waveform-strip {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    gap: var(--space-4xs);
+    block-size: 1.5rem;
   }
 
-  .action-svg {
-    inline-size: 17px;
-    block-size: 17px;
+  .wave-bar {
+    background: rgba(242, 240, 236, 0.28);
+    border-radius: 1px;
+    transition: background-color 0.2s ease, transform 0.25s ease;
   }
 
-  .pink-svg {
-    color: #ff2a6d;
+  .bar-1 { block-size: 40%; }
+  .bar-2 { block-size: 75%; }
+  .bar-3 { block-size: 55%; }
+  .bar-4 { block-size: 95%; }
+  .bar-5 { block-size: 65%; }
+  .bar-6 { block-size: 45%; }
+  .bar-7 { block-size: 85%; }
+  .bar-8 { block-size: 60%; }
+  .bar-9 { block-size: 35%; }
+  .bar-10 { block-size: 70%; }
+  .bar-11 { block-size: 50%; }
+  .bar-12 { block-size: 30%; }
+
+  .waveform-strip.playing .wave-bar:nth-child(-n + 6) {
+    background: var(--highlight);
   }
 
-  .cyan-svg {
-    color: #05d9e8;
+  .waveform-strip.playing .wave-bar {
+    animation: studioPulse 1.1s ease-in-out infinite alternate;
   }
 
-  /* Photo Card Specific */
-  .top-film-label {
-    position: absolute;
-    inset-block-start: 14px;
-    inset-inline-end: 18px;
-    color: #e4e4e7;
+  .waveform-strip.playing .wave-bar:nth-child(odd) {
+    animation-delay: 0.22s;
+  }
+
+  @keyframes studioPulse {
+    from { transform: scaleY(0.65); }
+    to { transform: scaleY(1); }
+  }
+
+  :global(.player-times) {
+    font-family: var(--font-mono);
     font-size: var(--text-meta);
-    font-weight: var(--weight-bold);
-    letter-spacing: var(--tracking-wide);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    color: var(--ink-muted);
   }
 
-  /* Notes Card */
-  .notes-card {
-    background: linear-gradient(160deg, #151124 0%, #090710 100%);
-    padding-block-start: var(--space-s);
+  /* Photo Polaroid Card */
+  :global(.card-photo-inner) {
+    flex: 1 1 auto;
+    padding-block: var(--space-s);
     padding-inline: var(--space-s);
   }
 
-  :global(.notes-scrollable-area) {
-    flex: 1;
+  .polaroid-stage-card {
+    inline-size: 100%;
+    background: #17171a;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 4px;
+    padding-block: var(--space-2xs);
+    padding-inline: var(--space-2xs);
+    text-align: start;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .polaroid-stage-card:hover {
+    border-color: var(--highlight-border-strong);
+  }
+
+  .polaroid-photo-frame {
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--bg-void);
+    border-radius: 2px;
+  }
+
+  .polaroid-photo-frame img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+    filter: contrast(1.04);
+  }
+
+  :global(.polaroid-foot) {
+    padding-inline: var(--space-4xs);
+  }
+
+  .polaroid-loc {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-label);
+    color: var(--ink-muted);
+  }
+
+  .polaroid-flip-hint {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    color: var(--highlight);
+  }
+
+  :global(.polaroid-back) {
+    min-block-size: 12.5rem;
+    padding-block: var(--space-s);
+    padding-inline: var(--space-s);
+    background: #121214;
+    border: 1px dashed var(--hairline-strong);
+    border-radius: 2px;
+  }
+
+  .polaroid-note {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--text-lead);
+    line-height: var(--leading-snug);
+    color: var(--paper);
+  }
+
+  .btn-next-shot {
+    flex: none;
+    background: transparent;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 4px;
+    padding-block: var(--space-2xs);
+    padding-inline: var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    color: var(--paper);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-next-shot:hover {
+    border-color: var(--highlight);
+    color: var(--highlight);
+  }
+
+  /* Notes / Setlist Card */
+  :global(.card-notes-inner) {
+    flex: 1 1 auto;
+    padding-block: var(--space-s);
+    padding-inline: var(--space-s);
     min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  .notes-scrollable-area {
+    flex: 1 1 auto;
+    max-block-size: 17rem;
+    min-inline-size: 0;
     overflow-y: auto;
-    padding-block-end: var(--space-2xl);
-    scrollbar-width: none;
+    overflow-x: hidden;
+    padding-inline-end: var(--space-3xs);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
   }
 
-  :global(.notes-scrollable-area)::-webkit-scrollbar {
-    display: none;
+  .setlist-rows {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
   }
 
-  .notes-title {
-    font-size: var(--text-heading-sm);
-    font-weight: var(--weight-heavy);
-    color: #ffffff;
-    margin: 0;
-    letter-spacing: var(--tracking-snug);
+  .setlist-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+    padding-block: var(--space-2xs);
+    border-block-end: 1px solid var(--hairline);
+    min-inline-size: 0;
   }
 
-  :global(.notes-prose) p {
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    color: #d4d4d8;
-    margin: 0;
+  .setlist-num {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
   }
 
-  .card-bottom-fixed {
-    position: relative;
-    flex-shrink: 0;
-    padding-block-start: var(--space-xs);
-    padding-block-end: var(--space-s);
-    padding-inline: var(--space-s);
-    background: linear-gradient(to top, #090710 80%, transparent 100%);
-    z-index: 20;
+  .setlist-title {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--text-small);
+    font-weight: var(--weight-medium);
+    color: var(--paper);
+  }
+
+  .encore-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-wide);
+    color: var(--highlight);
+  }
+
+  .encore-divider::before,
+  .encore-divider::after {
+    content: "";
+    flex: 1 1 auto;
+    block-size: 1px;
+    background: var(--highlight-border);
+  }
+
+  .liner-note {
+    font-size: var(--text-meta);
+    line-height: var(--leading-snug);
+    color: var(--ink-muted);
   }
 
   /* Wall Card */
-  .wall-card {
-    background: linear-gradient(to bottom, #151124 0%, #090710 100%);
-    padding-block-start: var(--space-s);
+  :global(.card-wall-inner) {
+    flex: 1 1 auto;
+    padding-block: var(--space-s);
     padding-inline: var(--space-s);
-  }
-
-  :global(.wall-header-area) {
-    padding-block-end: var(--space-xs);
-  }
-
-  .wall-title {
-    font-size: var(--text-lead);
-    font-weight: var(--weight-heavy);
-    color: #ffffff;
-    margin: 0;
-  }
-
-  .wall-sub {
-    font-size: var(--text-meta);
-    color: #a1a1aa;
-  }
-
-  :global(.wall-feed-scroll) {
-    flex: 1;
     min-block-size: 0;
-    overflow-y: auto;
-    padding-block-end: var(--space-2xl);
-    scrollbar-width: none;
   }
 
-  :global(.wall-feed-scroll)::-webkit-scrollbar {
-    display: none;
+  .btn-sign-wall {
+    background: var(--paper);
+    color: var(--ink);
+    border: none;
+    border-radius: 4px;
+    padding-block: var(--space-3xs);
+    padding-inline: var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
   }
 
-  .fan-avatar {
-    inline-size: 28px;
-    block-size: 28px;
-    border-radius: 50%;
+  .btn-sign-wall:hover {
+    background: var(--highlight);
+  }
+
+  .wall-feed {
     display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    max-block-size: 18rem;
+    overflow-y: auto;
+  }
+
+  .wall-entry {
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-xs);
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+
+  .wall-avatar {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline-strong);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .wall-handle {
     font-size: var(--text-meta);
-    font-weight: var(--weight-heavy);
-    color: #000;
-    flex-shrink: 0;
+    font-weight: var(--weight-semibold);
+    color: var(--paper);
   }
 
-  :global(.fan-content) {
-    flex: 1;
-  }
-
-  .fan-name {
+  .wall-verified {
+    font-family: var(--font-mono);
     font-size: var(--text-meta);
-    font-weight: var(--weight-bold);
-    color: #ffffff;
+    color: var(--highlight);
+    border: 1px solid var(--highlight-border);
+    padding-inline: var(--space-3xs);
+    border-radius: 2px;
   }
 
-  .fan-time {
+  .wall-time {
+    font-family: var(--font-mono);
     font-size: var(--text-meta);
-    color: #71717a;
+    color: var(--ink-muted);
   }
 
-  .fan-bubble {
-    font-size: var(--text-body);
-    color: #d4d4d8;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+  .wall-body {
+    font-size: var(--text-small);
+    line-height: var(--leading-snug);
+    color: var(--paper);
+  }
+
+  .wall-reply {
+    margin-block-start: var(--space-3xs);
+    padding-inline-start: var(--space-xs);
+    border-inline-start: 2px solid var(--highlight);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4xs);
+  }
+
+  .wall-reply-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    color: var(--highlight);
+  }
+
+  .wall-reply-body {
+    font-size: var(--text-meta);
+    line-height: var(--leading-snug);
+    color: var(--ink-muted);
+  }
+
+  /* Bottom Bar */
+  :global(.capsule-footer) {
+    padding-block-start: var(--space-3xs);
+    border-block-start: 1px solid var(--hairline);
+  }
+
+  .btn-stamp-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    background: transparent;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 4px;
     padding-block: var(--space-2xs);
     padding-inline: var(--space-xs);
-    border-radius: 12px;
-    border-start-start-radius: 3px;
-    line-height: var(--leading-snug);
-  }
-
-  :global(.artist-reply-block) {
-    margin-inline-start: var(--space-2xs);
-    background: rgba(5, 217, 232, 0.07);
-    border: 1px solid rgba(5, 217, 232, 0.22);
-    padding-block: var(--space-compact);
-    padding-inline: var(--space-2xs);
-    border-radius: 10px;
-  }
-
-  .verified-icon {
+    font-family: var(--font-mono);
     font-size: var(--text-meta);
-    font-weight: var(--weight-heavy);
-    color: #05d9e8;
+    color: var(--paper);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
   }
 
-  .artist-reply-name {
+  .btn-stamp-toggle.is-stamped {
+    border-color: var(--highlight-border-strong);
+    background: var(--highlight-soft);
+    color: var(--highlight);
+  }
+
+  .stamp-dot {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .btn-tip-trigger {
+    background: var(--support);
+    color: var(--ink);
+    border: none;
+    border-radius: 4px;
+    padding-block: var(--space-2xs);
+    padding-inline: var(--space-s);
     font-size: var(--text-meta);
     font-weight: var(--weight-bold);
-    color: #05d9e8;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
   }
 
-  .artist-reply-time {
-    font-size: var(--text-meta);
-    color: #71717a;
+  .btn-tip-trigger:hover {
+    opacity: 0.9;
   }
 
-  .artist-reply-bubble {
-    font-size: var(--text-body);
-    color: #e4e4e7;
-    line-height: var(--leading-snug);
-  }
-
-  .sign-wall-full {
-    inline-size: 100%;
-    background: rgba(5, 217, 232, 0.12);
-    border: 1px solid rgba(5, 217, 232, 0.35);
-    color: #05d9e8;
-  }
-
-  .sign-wall-full:hover {
-    background: rgba(5, 217, 232, 0.2);
-    border-color: #05d9e8;
-    box-shadow: 0 0 16px rgba(5, 217, 232, 0.35);
-  }
-
-  /* Drawers */
-  .drawer-scrim {
+  /* Bottom Sheets */
+  .sheet-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(4px);
-    border: none;
-    cursor: pointer;
-    z-index: 60;
-    padding: 0;
-    margin: 0;
+    z-index: 20;
+    background: rgba(10, 10, 11, 0.82);
+    display: flex;
+    align-items: flex-end;
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-xs);
   }
 
-  :global(.slide-drawer) {
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline: 0;
-    max-block-size: 100%;
-    overflow-y: auto;
-    background: rgba(14, 11, 26, 0.96);
-    backdrop-filter: blur(28px);
-    border-block-start: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 28px 28px 0 0;
-    padding-block-start: var(--space-2xs);
-    padding-block-end: var(--space-m);
+  .sheet-panel {
+    inline-size: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+    padding-block: var(--space-s);
     padding-inline: var(--space-s);
-    z-index: 70;
-    animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  @keyframes slideUp {
-    from {
-      transform: translateY(100%);
-    }
-    to {
-      transform: translateY(0);
-    }
+  .sheet-heading {
+    font-family: var(--font-display);
+    font-size: var(--text-heading-sm);
+    font-weight: var(--weight-regular);
+    color: var(--paper);
   }
 
-  .drawer-handle {
-    inline-size: 38px;
-    block-size: 4px;
-    background: rgba(255, 255, 255, 0.25);
-    border-radius: 2px;
-    margin-inline: auto;
-  }
-
-  .drawer-title {
-    font-size: var(--text-body);
-    font-weight: var(--weight-heavy);
-    color: #ffffff;
-  }
-
-  .drawer-close {
+  .sheet-close {
     background: transparent;
-    border: none;
-    color: #a1a1aa;
-    font-size: var(--text-body);
-    cursor: pointer;
-    padding-block: var(--space-3xs);
-    padding-inline: var(--space-3xs);
-  }
-
-  .drawer-sub {
-    font-size: var(--text-meta);
-    color: #a1a1aa;
-    line-height: var(--leading-snug);
-  }
-
-  .tip-chip {
-    min-block-size: var(--control-size);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
     padding-block: var(--space-3xs);
     padding-inline: var(--space-2xs);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 10px;
-    color: #e4e4e7;
-    font-size: var(--text-small);
-    font-weight: var(--weight-bold);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    color: var(--ink-muted);
     cursor: pointer;
-    transition: all 0.2s;
   }
 
-  .tip-chip:hover {
-    background: rgba(255, 255, 255, 0.12);
+  .sheet-close:hover {
+    color: var(--paper);
+    border-color: var(--hairline-strong);
   }
 
-  .tip-chip.selected {
-    background: rgba(255, 42, 109, 0.2);
-    border-color: #ff2a6d;
-    color: #ff2a6d;
-    box-shadow: 0 0 12px rgba(255, 42, 109, 0.35);
+  .sheet-copy {
+    font-size: var(--text-meta);
+    line-height: var(--leading-snug);
+    color: var(--ink-muted);
   }
 
-  .custom-tip-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-
-  .currency-symbol {
-    position: absolute;
-    inset-inline-start: 12px;
-    color: #71717a;
-    font-weight: var(--weight-bold);
-    font-size: var(--text-small);
-  }
-
-  .custom-tip-input {
-    inline-size: 100%;
-    min-block-size: var(--control-size);
-    padding-block: var(--space-compact);
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 10px;
-    padding-inline-start: var(--space-m);
-    padding-inline-end: var(--space-xs);
-    color: #ffffff;
-    font-size: var(--text-body);
-    font-weight: var(--weight-semibold);
-    outline: none;
-  }
-
-  .custom-tip-input:focus {
-    border-color: #ff2a6d;
-    background: rgba(255, 42, 109, 0.06);
-  }
-
-  .comment-textarea {
-    inline-size: 100%;
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
+  .tip-preset-btn {
+    flex: 1 1 auto;
+    background: var(--bg-void);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 4px;
     padding-block: var(--space-2xs);
     padding-inline: var(--space-xs);
-    color: #ffffff;
-    font-size: var(--text-body);
-    font-family: inherit;
-    resize: none;
-    outline: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--paper);
+    cursor: pointer;
   }
 
-  .comment-textarea:focus {
-    border-color: #01ffc3;
-    background: rgba(1, 255, 195, 0.05);
+  .tip-preset-btn.selected {
+    background: var(--support);
+    border-color: var(--support);
+    color: var(--ink);
+    font-weight: var(--weight-bold);
   }
 
-  .btn-checkout-primary {
-    block-size: 44px;
+  .tip-custom-wrap {
+    display: block;
     inline-size: 100%;
-    border-radius: 12px;
-    background: #ff2a6d;
+  }
+
+  .tip-custom-input,
+  .wall-textarea {
+    inline-size: 100%;
+    background: var(--bg-void);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 4px;
+    padding-block: var(--space-2xs);
+    padding-inline: var(--space-xs);
+    font-size: var(--text-small);
+    color: var(--paper);
+  }
+
+  .sheet-submit-btn {
+    inline-size: 100%;
+    background: var(--paper);
+    color: var(--ink);
     border: none;
-    color: #ffffff;
+    border-radius: 4px;
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-s);
     font-size: var(--text-small);
     font-weight: var(--weight-bold);
     cursor: pointer;
-    box-shadow: 0 4px 18px rgba(255, 42, 109, 0.4);
-    transition: all 0.2s;
   }
 
-  .btn-checkout-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 22px rgba(255, 42, 109, 0.6);
+  .sheet-submit-btn:hover:not(:disabled) {
+    background: var(--highlight);
   }
 
-  .btn-checkout-primary.mint-theme {
-    background: #01ffc3;
-    color: #090710;
-    box-shadow: 0 4px 18px rgba(1, 255, 195, 0.35);
+  .sheet-submit-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
-  .btn-checkout-primary.mint-theme:hover {
-    box-shadow: 0 6px 22px rgba(1, 255, 195, 0.55);
-  }
-
-  /* In-phone toast notification */
-  .in-phone-toast {
+  .capsule-toast {
     position: absolute;
-    inset-block-start: 48px;
-    inset-inline: 14px;
-    background: rgba(21, 17, 36, 0.95);
-    border: 1px solid rgba(5, 217, 232, 0.4);
-    box-shadow:
-      0 10px 30px rgba(0, 0, 0, 0.7),
-      0 0 15px rgba(5, 217, 232, 0.3);
-    border-radius: 14px;
+    inset-block-end: 4rem;
+    inset-inline: var(--space-xs);
+    z-index: 25;
+    background: var(--bg-elevated);
+    border: 1px solid var(--highlight-border-strong);
+    border-radius: 6px;
     padding-block: var(--space-2xs);
     padding-inline: var(--space-xs);
-    z-index: 90;
-    animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  @keyframes toastIn {
-    from {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4xs);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
   }
 
   .toast-title {
+    font-family: var(--font-mono);
     font-size: var(--text-meta);
-    font-weight: var(--weight-heavy);
-    color: #05d9e8;
-    margin-block-end: var(--space-4xs);
+    color: var(--highlight);
+    text-transform: uppercase;
   }
 
   .toast-desc {
     font-size: var(--text-meta);
-    color: #e4e4e7;
-    line-height: var(--leading-snug);
+    color: var(--paper);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .waveform-strip.playing .wave-bar {
+      animation: none;
+    }
   }
 </style>

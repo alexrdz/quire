@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { Container, Box, Stack, Cluster, Grid } from '$lib/components/layout';
+	import { formatIssueDate } from '$domain/issue-date';
 
 	import FeatureNotice from '$lib/components/site/FeatureNotice.svelte';
 	import VenmoTipPanel from '$lib/components/tips/VenmoTipPanel.svelte';
@@ -16,17 +17,17 @@
 </script>
 
 <svelte:head>
-	<title>{data.artist.displayName} — Artist Hub | Quire</title>
+	<title>{data.artist.displayName} — Artist Archive | Quire</title>
 </svelte:head>
 
-<div class="artist-page-root" style="--accent: {data.artist.accentColor || '#05D9E8'};">
-	<!-- Top Navigation -->
+<div class="artist-page-root" style="--accent: {data.artist.accentColor || '#4BD1E8'};">
+	<!-- Minimal Studio Topbar -->
 	<header class="app-topbar">
-		<Container width="lg" padding="none">
+		<Container width="main" padding="none">
 			<Cluster justify="between" align="center" gap="md">
-				<Cluster align="center" gap="sm">
-					<a href="/" class="btn-back-link">← Quire Home</a>
-					<span class="text-highlight font-mono eyebrow-tag">ARTIST TOUR HUB</span>
+				<Cluster align="baseline" gap="sm">
+					<a href="/" class="brand-wordmark">Quire</a>
+					<span class="eyebrow-tag">ARTIST ARCHIVE</span>
 				</Cluster>
 
 				<Cluster align="center" gap="xs">
@@ -48,22 +49,22 @@
 		</Container>
 	</header>
 
-	<Container as="main" width="lg" padding="md" class="artist-page-canvas">
-		<Stack gap="xl">
-			<!-- Artist Hero Card -->
+	<Container as="main" width="main" padding="md" class="artist-page-canvas">
+		<Stack gap="2xl">
+			<!-- Artist Editorial Hero -->
 			<Stack
 				as="section"
-				gap="md"
+				gap="lg"
 				class="artist-hero-banner"
 				style="--cover-art: {data.artist.coverArtUrl
-					? `linear-gradient(to bottom, rgba(9, 7, 16, 0.55), rgba(9, 7, 16, 0.96)), url('${data.artist.coverArtUrl}')`
+					? `linear-gradient(to bottom, rgba(9, 10, 13, 0.58), rgba(9, 10, 13, 0.96)), url('${data.artist.coverArtUrl}')`
 					: 'none'};"
 			>
 				<Cluster justify="between" align="center" gap="sm">
 					<Cluster align="center" gap="xs">
-						<span class="meta-chip meta-accent">ARTIST TOUR ARCHIVE</span>
+						<span class="mono-kicker">PERMANENT ARTIST HUB</span>
 						{#if data.artist.verified}
-							<span class="meta-chip meta-highlight">✓ Verified Artist</span>
+							<span class="meta-chip meta-highlight">Verified Artist</span>
 						{/if}
 					</Cluster>
 
@@ -73,7 +74,7 @@
 				</Cluster>
 
 				{#if data.isArtistClosed}
-					<Box variant="subtle" padding="md" radius="md" class="closed-artist-banner">
+					<Box variant="subtle" padding="md" radius="sm" class="closed-artist-banner">
 						<Stack gap="3xs">
 							<span class="meta-chip meta-support">ACCOUNT CLOSED</span>
 							<p class="artist-closed-copy">
@@ -99,45 +100,50 @@
 								rel="noopener noreferrer"
 								class="btn-artist-link"
 							>
-								↗ {link.label}
+								{link.label} ↗
 							</a>
 						{/each}
 					</Cluster>
 				{/if}
 
 				{#if showTips && data.artist.venmoUsername}
-					<VenmoTipPanel
-						artistSlug={data.artist.slug}
-						artistName={data.artist.displayName}
-						venmoUsername={data.artist.venmoUsername}
-						issueSlug={null}
-						presets={data.tipPresets}
-						opensVenmo={data.features.tipsOpenVenmo}
-					/>
+					<div id="tip">
+						<VenmoTipPanel
+							artistSlug={data.artist.slug}
+							artistName={data.artist.displayName}
+							venmoUsername={data.artist.venmoUsername}
+							issueSlug={null}
+							presets={data.tipPresets}
+							opensVenmo={data.features.tipsOpenVenmo}
+						/>
+					</div>
 				{/if}
 			</Stack>
 
 			<!-- All Issues Grouped by Month -->
-			<Stack as="section" gap="md">
-				<Cluster justify="between" align="center">
-					<h2 class="section-title">Tour Zines</h2>
-					<span class="text-muted subtext-small">City-specific interactive zines from the road</span>
+			<Stack as="section" gap="lg">
+				<Cluster justify="between" align="baseline" gap="sm" class="section-bar">
+					<Stack gap="4xs">
+						<span class="mono-kicker">01 · SHOW ARCHIVE</span>
+						<h2 class="section-title">Tour Zines</h2>
+					</Stack>
+					<span class="mono-meta">CITY-BY-CITY SHOW CAPSULES</span>
 				</Cluster>
 
 				{#if data.isArtistClosed}
-					<Box variant="raised" padding="xl" radius="md" class="empty-issues-box">
+					<div class="empty-panel">
 						This artist has left Quire.
-					</Box>
+					</div>
 				{:else if data.groupedIssues.length === 0}
-					<Box variant="raised" padding="xl" radius="md" class="empty-issues-box">
+					<div class="empty-panel">
 						No published issues yet.
-					</Box>
+					</div>
 				{:else}
 					<Stack gap="lg">
 						{#each data.groupedIssues as group, idx (group.key)}
 							<details open={idx === 0} class="month-accordion">
 								<summary class="month-accordion-summary">
-									<span class="text-highlight group-month-heading">{group.month}</span>
+									<span class="group-month-heading">{group.month}</span>
 									<span class="month-count-badge">
 										{group.issues.length} {group.issues.length === 1 ? 'show' : 'shows'}
 									</span>
@@ -146,56 +152,34 @@
 								<div class="month-accordion-body">
 									<Grid min="sm" gap="md">
 										{#each group.issues as issue (issue.id)}
-											<Box
-												as="a"
-												href="/i/{issue.slug}"
-												variant="raised"
-												padding="lg"
-												radius="lg"
-												class="issue-card-box"
-											>
-												<Stack gap="md" class="issue-card-content">
+											<a href="/i/{issue.slug}" class="issue-card">
+												<Stack gap="md" class="issue-card-inner">
 													<Stack gap="xs">
-														<Cluster justify="between" align="center">
-															<span class="meta-chip meta-highlight">{issue.date}</span>
+														<Cluster justify="between" align="center" gap="xs">
+															<span class="issue-date-mono">
+																{formatIssueDate(issue.date, issue.timezone, 'long')}
+															</span>
 															{#if issue.status === 'cancelled'}
 																<span class="meta-chip meta-support">Cancelled</span>
 															{:else}
-																<span class="meta-chip meta-zine-pill">Tour Zine</span>
+																<span class="meta-chip meta-highlight">Issue</span>
 															{/if}
 														</Cluster>
 
-														<h3 class="issue-city-title">{issue.city}</h3>
-														<span class="text-muted font-mono zine-venue-text">@ {issue.venue}</span>
+														<h3 class="issue-venue-title">{issue.venue}</h3>
+														<span class="issue-city-sub">{issue.city}</span>
 
 														{#if issue.coverNote}
-															<p class="text-muted issue-note-snippet">"{issue.coverNote}"</p>
+															<p class="issue-note-snippet">"{issue.coverNote}"</p>
 														{/if}
 													</Stack>
 
-													<Cluster gap="3xs" class="zine-feature-tags">
-														<span class="feature-tag">Setlist</span>
-														<span class="feature-tag">Tour Photos</span>
-														<span class="feature-tag">Live Audio</span>
-														<span class="feature-tag">Gig Wall</span>
+													<Cluster justify="between" align="center" gap="xs" class="issue-card-footer">
+														<span class="issue-contents-meta">SETLIST · PHOTOS · WALL</span>
+														<span class="issue-open-cta">Read Tour Zine →</span>
 													</Cluster>
-
-													<div class="btn-read-zine-cta">
-														<span>Read Tour Zine</span>
-														<svg
-															class="cta-arrow-icon"
-															viewBox="0 0 24 24"
-															fill="none"
-															stroke="currentColor"
-															stroke-width="2.5"
-															aria-hidden="true"
-														>
-															<line x1="5" y1="12" x2="19" y2="12" />
-															<polyline points="12 5 19 12 12 19" />
-														</svg>
-													</div>
 												</Stack>
-											</Box>
+											</a>
 										{/each}
 									</Grid>
 								</div>
@@ -206,17 +190,18 @@
 			</Stack>
 
 			<!-- GENERAL WALL (SPEC.md §5.3 & §5.5) -->
-			<Stack as="section" gap="md" id="general-wall">
-				<Stack gap="2xs">
-					<h2 class="section-title">General Wall</h2>
-					<p class="text-muted subtext-small">
-						Public guestbook for {data.artist.displayName}. Notes go live immediately—no links, emails, or phone numbers.
-					</p>
-				</Stack>
+			<Stack as="section" gap="lg" id="general-wall">
+				<Cluster justify="between" align="baseline" gap="sm" class="section-bar">
+					<Stack gap="4xs">
+						<span class="mono-kicker">02 · GUESTBOOK</span>
+						<h2 class="section-title">General Wall</h2>
+					</Stack>
+					<span class="mono-meta">PUBLIC NOTES · NO LINKS OR PHONE NUMBERS</span>
+				</Cluster>
 
-				<Box variant="raised" padding="lg" radius="lg" class="wall-card-box">
+				<div class="wall-composer-panel">
 					{#if data.isArtistClosed}
-						<p class="text-muted subtext-small">
+						<p class="subtext-muted">
 							This artist has left Quire. The General Wall is preserved in read-only mode.
 						</p>
 					{:else if data.viewer}
@@ -230,8 +215,8 @@
 										noteBody = '';
 										wallMessage =
 											result.data?.status === 'pending'
-												? 'Note submitted for artist approval!'
-												: 'Your note is live on the General Wall!';
+												? 'Note submitted for artist approval.'
+												: 'Your note is live on the General Wall.';
 									} else if (result.type === 'failure') {
 										wallMessage = String(result.data?.error || 'Could not post note.');
 									}
@@ -250,7 +235,7 @@
 								class="wall-textarea"
 							></textarea>
 							<Cluster justify="between" align="center">
-								<span class="text-muted subtext-xs">{250 - noteBody.length} characters left</span>
+								<span class="mono-meta">{250 - noteBody.length} characters left</span>
 								<button type="submit" class="btn-wall-post">
 									Post Note →
 								</button>
@@ -266,7 +251,7 @@
 								class="wall-textarea"
 							></textarea>
 							<Cluster justify="between" align="center">
-								<span class="text-muted subtext-xs">{250 - noteBody.length} characters left</span>
+								<span class="mono-meta">{250 - noteBody.length} characters left</span>
 								<button
 									type="button"
 									class="btn-wall-post"
@@ -279,15 +264,15 @@
 					{/if}
 
 					{#if wallMessage || form?.error}
-						<p class="text-highlight feedback-msg">{wallMessage || form?.error}</p>
+						<p class="feedback-msg">{wallMessage || form?.error}</p>
 					{/if}
-				</Box>
+				</div>
 
 				<Stack gap="sm">
 					{#if data.generalNotes.length === 0}
-						<Box variant="subtle" padding="lg" radius="md">
-							<p class="text-muted">No notes on the General Wall yet. Leave the first one!</p>
-						</Box>
+						<div class="empty-panel">
+							No notes on the General Wall yet. Leave the first one.
+						</div>
 					{:else}
 						{#each data.generalNotes as note}
 							<Stack as="article" gap="xs" class="note-card">
@@ -313,8 +298,8 @@
 
 								{#if note.replies && note.replies.length > 0}
 									<Stack gap="3xs" class="artist-reply">
-										<span class="text-accent reply-label">
-											✓ {data.artist.displayName} (Artist)
+										<span class="reply-label">
+											{data.artist.displayName} · Artist
 										</span>
 										<p class="reply-copy">{note.replies[0].body}</p>
 									</Stack>
@@ -335,15 +320,15 @@
 			<div class="drawer-handle"></div>
 			<Cluster justify="between" align="center">
 				<Stack gap="3xs">
-					<span class="text-highlight font-mono eyebrow-tag">FAN IDENTITY</span>
+					<span class="mono-kicker">FAN IDENTITY</span>
 					<h3 class="drawer-title">Sign in with Google</h3>
 				</Stack>
 				<button type="button" class="btn-drawer-close" onclick={() => (authDrawerOpen = false)}>
-					✕ Close
+					Close
 				</button>
 			</Cluster>
 
-			<p class="text-muted subtext-small">
+			<p class="subtext-muted">
 				Sign in to post on {data.artist.displayName}’s Wall and access your collected gig stubs.
 			</p>
 
@@ -366,16 +351,39 @@
 <style>
 	.artist-page-root {
 		background-color: var(--bg-void);
+		color: var(--paper);
+		min-block-size: 100%;
+	}
+
+	.brand-wordmark {
+		font-family: var(--font-display);
+		font-size: var(--text-heading-sm);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-solid);
+		color: var(--paper);
+		text-decoration: none;
+	}
+
+	.eyebrow-tag,
+	.mono-meta {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		letter-spacing: var(--tracking-wide);
+		color: var(--ink-muted);
+		text-transform: uppercase;
+	}
+
+	.mono-kicker {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
+		letter-spacing: var(--tracking-wide);
+		color: var(--highlight);
+		text-transform: uppercase;
 	}
 
 	:global(.artist-page-canvas) {
 		padding-block: var(--space-xl);
-	}
-
-	.eyebrow-tag {
-		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
-		letter-spacing: var(--tracking-wide);
 	}
 
 	:global(.artist-hero-banner) {
@@ -383,46 +391,62 @@
 		background-image: var(--cover-art, none);
 		background-size: cover;
 		background-position: center;
-		border: 1px solid var(--glass-border);
-		border-radius: var(--radius-lg);
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
 		padding-block: var(--space-m-xl);
 		padding-inline: var(--space-m-xl);
 	}
 
 	.artist-name-title {
-		font-size: var(--text-display);
-		font-weight: var(--weight-black);
+		font-family: var(--font-display);
+		font-size: var(--text-hero);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-solid);
 		letter-spacing: var(--tracking-tight);
-		color: #ffffff;
+		color: var(--paper);
 	}
 
 	.artist-bio-text {
-		font-size: var(--text-body);
-		line-height: var(--leading-body);
-		max-inline-size: 62ch;
-		color: #d4d2df;
+		font-size: var(--text-lead);
+		line-height: var(--leading-snug);
+		max-inline-size: 58ch;
+		color: var(--ink-muted);
 	}
 
 	:global(.links-cluster) {
-		padding-block-start: var(--space-2xs);
+		padding-block-start: var(--space-3xs);
+	}
+
+	:global(.section-bar) {
+		padding-block-end: var(--space-xs);
+		border-block-end: 1px solid var(--hairline);
 	}
 
 	.section-title {
-		font-size: var(--text-heading-sm);
-		font-weight: var(--weight-heavy);
-		color: #ffffff;
+		font-family: var(--font-display);
+		font-size: var(--text-heading);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-tight);
+		color: var(--paper);
 	}
 
-	.subtext-small {
+	.subtext-muted {
 		font-size: var(--text-body);
+		color: var(--ink-muted);
 	}
 
-	.subtext-xs {
-		font-size: var(--text-body);
+	.empty-panel {
+		padding-block: var(--space-l);
+		padding-inline: var(--space-l);
+		background: var(--bg-surface);
+		border: 1px solid var(--hairline);
+		border-radius: 4px;
+		color: var(--ink-muted);
 	}
 
+	/* Month Accordion */
 	.month-accordion {
-		border-block-end: 1px solid var(--glass-border);
+		border-block-end: 1px solid var(--hairline);
 		padding-block-end: var(--space-md);
 	}
 
@@ -434,10 +458,8 @@
 		min-block-size: 2.75rem;
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-3xs);
-		border-radius: var(--radius-sm);
 		cursor: pointer;
 		list-style: none;
-		transition: color 0.15s ease;
 	}
 
 	.month-accordion-summary::-webkit-details-marker {
@@ -448,11 +470,20 @@
 		content: '+';
 		font-family: var(--font-mono);
 		font-size: var(--text-ui);
-		color: var(--text-muted);
+		color: var(--ink-muted);
 	}
 
 	.month-accordion[open] > .month-accordion-summary::after {
-		content: '-';
+		content: '−';
+		color: var(--highlight);
+	}
+
+	.group-month-heading {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-semibold);
+		letter-spacing: var(--tracking-wide);
+		text-transform: uppercase;
 		color: var(--highlight);
 	}
 
@@ -460,129 +491,101 @@
 		margin-inline-start: auto;
 		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		color: var(--text-muted);
+		color: var(--ink-muted);
 	}
 
 	.month-accordion-body {
 		padding-block-start: var(--space-sm);
 	}
 
-	.group-month-heading {
+	/* Editorial Issue Cards */
+	.issue-card {
+		display: flex;
+		flex-direction: column;
+		background: var(--bg-surface);
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
+		padding-block: var(--space-m);
+		padding-inline: var(--space-m);
+		text-decoration: none;
+		transition: border-color 0.15s ease, transform 0.15s ease;
+	}
+
+	.issue-card:hover,
+	.issue-card:focus-visible {
+		border-color: var(--highlight-border-strong);
+		transform: translateY(-2px);
+	}
+
+	:global(.issue-card-inner) {
+		flex: 1 1 auto;
+	}
+
+	.issue-date-mono {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
-		letter-spacing: var(--tracking-wide);
+		letter-spacing: var(--tracking-label);
+		color: var(--ink-muted);
 		text-transform: uppercase;
 	}
 
-	:global(.issue-card-box) {
-		display: block;
-		cursor: pointer;
-		border-color: var(--glass-border);
-		background-color: var(--bg-surface);
-		text-decoration: none;
-		transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+	.issue-venue-title {
+		font-family: var(--font-display);
+		font-size: var(--text-heading-sm);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-tight);
+		color: var(--paper);
 	}
 
-	:global(.issue-card-box:focus-visible) {
-		outline: 2px solid var(--highlight);
-		outline-offset: 3px;
-	}
-
-	:global(.issue-card-box:active) {
-		transform: scale(0.985);
-	}
-
-	:global(.issue-card-box:hover) {
-		border-color: var(--highlight);
-		transform: translateY(-2px);
-		box-shadow: 0 8px 24px -4px rgba(1, 255, 195, 0.2);
-	}
-
-	.zine-venue-text {
+	.issue-city-sub {
 		font-size: var(--text-small);
-		color: #d4d2df;
-		letter-spacing: var(--tracking-snug);
-	}
-
-	:global(.zine-feature-tags) {
-		padding-block-start: var(--space-3xs);
-	}
-
-	.feature-tag {
-		font-family: var(--font-mono);
-		font-size: var(--text-meta);
-		font-weight: var(--weight-medium);
-		padding-block: var(--space-3xs);
-		padding-inline: var(--space-2xs);
-		border-radius: 4px;
-		background: rgba(255, 255, 255, 0.04);
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		color: var(--text-muted);
-	}
-
-	.btn-read-zine-cta {
-		inline-size: 100%;
-		min-block-size: 2.85rem;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--space-2xs);
-		padding-block: var(--space-2xs);
-		padding-inline: var(--space-s);
-		border-radius: 8px;
-		background: rgba(1, 255, 195, 0.14);
-		color: var(--highlight);
-		border: 1px solid rgba(1, 255, 195, 0.45);
-		font-size: var(--text-small);
-		font-weight: var(--weight-heavy);
-		letter-spacing: var(--tracking-normal);
-		transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-	}
-
-	:global(.issue-card-box:hover) .btn-read-zine-cta {
-		background: rgba(1, 255, 195, 0.26);
-		border-color: rgba(1, 255, 195, 0.8);
-		color: #ffffff;
-	}
-
-	.cta-arrow-icon {
-		inline-size: 1.1rem;
-		block-size: 1.1rem;
-		stroke: currentColor;
-		transition: transform 0.15s ease;
-	}
-
-	:global(.issue-card-box:hover) .cta-arrow-icon {
-		transform: translateX(4px);
-	}
-
-	.issue-city-title {
-		font-size: var(--text-lead);
-		font-weight: var(--weight-heavy);
-		color: #ffffff;
+		color: var(--ink-muted);
 	}
 
 	.issue-note-snippet {
 		font-size: var(--text-small);
 		line-height: var(--leading-snug);
+		color: var(--ink-muted);
 	}
 
-	.meta-chip.meta-zine-pill {
-		background: rgba(255, 255, 255, 0.08);
-		border: 1px solid rgba(255, 255, 255, 0.16);
-		color: #ffffff;
+	:global(.issue-card-footer) {
+		margin-block-start: auto;
+		padding-block-start: var(--space-xs);
+		border-block-start: 1px solid var(--hairline);
 	}
 
-	:global(.wall-card-box) {
-		border-color: var(--glass-border);
+	.issue-contents-meta {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		color: var(--ink-muted);
+	}
+
+	.issue-open-cta {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
+		color: var(--paper);
+	}
+
+	.issue-card:hover .issue-open-cta {
+		color: var(--highlight);
+	}
+
+	/* Wall */
+	.wall-composer-panel {
+		padding-block: var(--space-m);
+		padding-inline: var(--space-m);
+		background: var(--bg-surface);
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
 	}
 
 	.wall-textarea {
 		inline-size: 100%;
-		background: rgba(0, 0, 0, 0.45);
-		border: 1px solid var(--glass-border);
-		border-radius: var(--radius-md);
-		color: #ffffff;
+		background: var(--bg-void);
+		border: 1px solid var(--hairline-strong);
+		border-radius: 4px;
+		color: var(--paper);
 		padding-block: var(--space-xs);
 		padding-inline: var(--space-xs);
 		font-size: var(--text-body);
@@ -591,30 +594,33 @@
 
 	.feedback-msg {
 		font-size: var(--text-small);
+		color: var(--highlight);
 		margin-block-start: var(--space-2xs);
 	}
 
 	.note-body-copy {
 		font-size: var(--text-body);
 		line-height: var(--leading-body);
-		color: #f4f4f0;
+		color: var(--paper);
 	}
 
 	.reply-label {
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
+		color: var(--highlight);
 	}
 
 	.reply-copy {
 		font-size: var(--text-small);
-		color: #ffffff;
+		color: var(--paper);
 	}
 
-	/* Bottom Sheet Drawers */
+	/* Bottom Sheet Drawer */
 	.drawer-backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(0, 0, 0, 0.72);
+		background: rgba(9, 10, 13, 0.78);
 		backdrop-filter: blur(4px);
 		z-index: 100;
 		display: flex;
@@ -624,77 +630,63 @@
 
 	:global(.bottom-sheet-modal) {
 		inline-size: 100%;
-		max-inline-size: 500px;
+		max-inline-size: 32rem;
 		padding-block: var(--space-m);
 		padding-inline: var(--space-m);
-		border-radius: 24px 24px 0 0;
+		border-radius: 16px 16px 0 0;
 	}
 
 	.drawer-handle {
 		inline-size: 2.5rem;
 		block-size: 0.25rem;
-		background: rgba(255, 255, 255, 0.2);
+		background: var(--hairline-strong);
 		border-radius: 4px;
 		margin-inline: auto;
 	}
 
 	.drawer-title {
-		font-size: var(--text-lead);
-		font-weight: var(--weight-heavy);
-		color: #ffffff;
+		font-family: var(--font-display);
+		font-size: var(--text-heading-sm);
+		font-weight: var(--weight-regular);
+		color: var(--paper);
 	}
 
 	.google-sheet-btn {
 		inline-size: 100%;
 		block-size: 2.9rem;
-		background: #ffffff;
-		color: #090710;
-		font-weight: var(--weight-bold);
+		background: var(--paper);
+		color: var(--ink);
+		font-weight: var(--weight-semibold);
 		font-size: var(--text-ui);
 		border: none;
-		border-radius: var(--radius-md);
+		border-radius: 4px;
 		cursor: pointer;
 	}
 
-	/* Sleek Rectangular Buttons & Badges (Zero 9999px Pills) */
-	.btn-back-link {
-		display: inline-flex;
-		align-items: center;
-		padding-block: var(--space-compact);
-		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #e4e4e7;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
-		text-decoration: none;
-		transition: background-color 0.15s ease, color 0.15s ease;
+	.google-sheet-btn:hover {
+		background: var(--highlight);
 	}
 
-	.btn-back-link:hover {
-		background: rgba(255, 255, 255, 0.1);
-		color: #ffffff;
-	}
-
+	/* Studio Buttons & Badges */
 	.btn-nav-ghost {
 		display: inline-flex;
 		align-items: center;
 		padding-block: var(--space-compact);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(255, 255, 255, 0.04);
-		color: #a1a1aa;
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--ink-muted);
+		border: 1px solid var(--hairline);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
 		text-decoration: none;
-		transition: background-color 0.15s ease, color 0.15s ease;
+		cursor: pointer;
+		transition: border-color 0.15s ease, color 0.15s ease;
 	}
 
 	.btn-nav-ghost:hover {
-		background: rgba(255, 255, 255, 0.09);
-		color: #ffffff;
+		border-color: var(--hairline-strong);
+		color: var(--paper);
 	}
 
 	.btn-nav-primary {
@@ -703,18 +695,20 @@
 		justify-content: center;
 		padding-block: var(--space-compact);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(1, 255, 195, 0.14);
-		color: var(--highlight);
-		border: 1px solid rgba(1, 255, 195, 0.4);
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
+		border: 1px solid var(--paper);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		cursor: pointer;
-		transition: background-color 0.15s ease;
+		transition: background-color 0.15s ease, border-color 0.15s ease;
 	}
 
 	.btn-nav-primary:hover {
-		background: rgba(1, 255, 195, 0.24);
+		background: var(--highlight);
+		border-color: var(--highlight);
 	}
 
 	.btn-hero-support {
@@ -722,22 +716,24 @@
 		text-decoration: none;
 		align-items: center;
 		justify-content: center;
-		padding-block: var(--space-xs);
+		padding-block: var(--space-2xs);
 		padding-inline: var(--space-s);
-		border-radius: 8px;
+		border-radius: 4px;
 		background: var(--support);
-		color: #ffffff;
-		border: 1px solid rgba(255, 42, 109, 0.5);
+		color: var(--ink);
+		border: 1px solid transparent;
 		font-size: var(--text-small);
 		font-weight: var(--weight-bold);
 		cursor: pointer;
-		box-shadow: 0 0 20px rgba(255, 42, 109, 0.35);
-		transition: transform 0.15s ease, box-shadow 0.15s ease;
+		transition: opacity 0.15s ease;
+	}
+
+	.btn-hero-support:visited {
+		color: var(--ink);
 	}
 
 	.btn-hero-support:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 0 26px rgba(255, 42, 109, 0.6);
+		opacity: 0.9;
 	}
 
 	.btn-artist-link {
@@ -746,18 +742,18 @@
 		gap: var(--space-compact);
 		padding-block: var(--space-compact);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(1, 255, 195, 0.12);
-		color: var(--highlight);
-		border: 1px solid rgba(1, 255, 195, 0.35);
+		border-radius: 4px;
+		background: rgba(9, 10, 13, 0.72);
+		color: var(--paper);
+		border: 1px solid var(--hairline-strong);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
 		text-decoration: none;
-		transition: background-color 0.15s ease;
+		transition: border-color 0.15s ease, color 0.15s ease;
 	}
 
 	.btn-artist-link:hover {
-		background: rgba(1, 255, 195, 0.22);
+		border-color: var(--highlight-border-strong);
 		color: var(--highlight);
 	}
 
@@ -766,18 +762,19 @@
 		align-items: center;
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-s);
-		border-radius: 6px;
-		background: rgba(1, 255, 195, 0.14);
-		color: var(--highlight);
-		border: 1px solid rgba(1, 255, 195, 0.4);
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
+		border: none;
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		cursor: pointer;
 		transition: background-color 0.15s ease;
 	}
 
 	.btn-wall-post:hover {
-		background: rgba(1, 255, 195, 0.24);
+		background: var(--highlight);
 	}
 
 	.btn-flag-note {
@@ -786,18 +783,18 @@
 		padding-block: var(--space-3xs);
 		padding-inline: var(--space-2xs);
 		border-radius: 4px;
-		background: rgba(255, 255, 255, 0.04);
-		color: #a1a1aa;
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: transparent;
+		color: var(--ink-muted);
+		border: 1px solid var(--hairline);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
 		cursor: pointer;
-		transition: background-color 0.15s ease, color 0.15s ease;
+		transition: border-color 0.15s ease, color 0.15s ease;
 	}
 
 	.btn-flag-note:hover {
-		background: rgba(255, 42, 109, 0.15);
-		color: #ff6b9b;
+		border-color: var(--support-border);
+		color: var(--support);
 	}
 
 	.btn-drawer-close {
@@ -805,58 +802,52 @@
 		align-items: center;
 		padding-block: var(--space-compact);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #e4e4e7;
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--ink-muted);
+		border: 1px solid var(--hairline);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
 		cursor: pointer;
-		transition: background-color 0.15s ease;
 	}
 
 	.btn-drawer-close:hover {
-		background: rgba(255, 255, 255, 0.1);
+		color: var(--paper);
+		border-color: var(--hairline-strong);
 	}
 
 	.meta-chip {
 		display: inline-flex;
 		align-items: center;
-		padding-block: var(--space-3xs);
+		padding-block: var(--space-4xs);
 		padding-inline: var(--space-2xs);
-		border-radius: 4px;
+		border-radius: 2px;
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-medium);
 		font-family: var(--font-mono);
 		letter-spacing: var(--tracking-label);
 		text-transform: uppercase;
 	}
 
 	.meta-chip.meta-highlight {
-		background: rgba(1, 255, 195, 0.12);
-		border: 1px solid rgba(1, 255, 195, 0.35);
+		background: var(--highlight-soft);
+		border: 1px solid var(--highlight-border);
 		color: var(--highlight);
 	}
 
-	.meta-chip.meta-accent {
-		background: rgba(5, 217, 232, 0.12);
-		border: 1px solid rgba(5, 217, 232, 0.35);
-		color: var(--accent);
-	}
-
 	.meta-chip.meta-support {
-		background: rgba(255, 42, 109, 0.14);
-		border: 1px solid rgba(255, 42, 109, 0.4);
-		color: #ff6b9b;
+		background: var(--support-soft);
+		border: 1px solid var(--support-border);
+		color: var(--support);
 	}
 
 	:global(.closed-artist-banner) {
-		border-color: rgba(255, 42, 109, 0.45);
+		border-color: var(--support-border);
 	}
 
 	.artist-closed-copy {
 		margin: 0;
-		color: #ffffff;
+		color: var(--paper);
 		font-size: var(--text-ui);
 		line-height: var(--leading-body);
 	}

@@ -1,28 +1,40 @@
 :root {
-	/* Platform Fixed Tokens (SPEC.md §7) */
-	--bg-void: #090710;
-	--bg-surface: #151124;
-	--bg-elevated: #1D1830;
-	--paper: #F4F4F0;
-	--ink: #090710;
-	--ink-surface: #151124;
-	--ink-muted: #9E9BAE;
-	--highlight: #01FFC3; /* Mint green: dates, active status, verified attendance */
-	--support: #FF2A6D;   /* Pink: 1-tap tip, financial highlights */
-	
+	/* Dark Studio / Music Editorial Palette (obsidian, crisp paper, hairline rules, vibrant glacier cyan & coral complement) */
+	--bg-void: #090A0D;
+	--bg-surface: #111318;
+	--bg-elevated: #181B22;
+	--paper: #F4F5F7;
+	--ink: #090A0D;
+	--ink-surface: #111318;
+	--ink-muted: #9A9EA6;
+	--highlight: #4BD1E8; /* Vibrant glacier cyan: verified stubs, dates, active attendance */
+	--support: #FF6B5B;   /* Electric coral complement: tip actions, primary signal */
+
+	/* Derived Semantic Tints */
+	--highlight-soft: rgba(75, 209, 232, 0.1);
+	--highlight-hover: rgba(75, 209, 232, 0.18);
+	--highlight-border: rgba(75, 209, 232, 0.36);
+	--highlight-border-strong: rgba(75, 209, 232, 0.56);
+	--support-soft: rgba(255, 107, 91, 0.12);
+	--support-hover: rgba(255, 107, 91, 0.22);
+	--support-border: rgba(255, 107, 91, 0.38);
+
 	/* Dynamic Artist Customization Token */
-	--accent: #05D9E8;    /* Default cyan, customizable per artist */
+	--accent: #F4F5F7;    /* Studio white default, customizable per artist */
 
-	/* Glass UI Overlays */
-	--glass-surface: rgba(21, 17, 36, 0.72);
-	--glass-drawer: rgba(9, 7, 16, 0.94);
-	--glass-border: rgba(255, 255, 255, 0.12);
-	--glass-border-hover: rgba(255, 255, 255, 0.28);
+	/* Studio Surface & Hairline Tokens */
+	--hairline: rgba(244, 245, 247, 0.11);
+	--hairline-strong: rgba(244, 245, 247, 0.23);
+	--glass-surface: rgba(17, 19, 24, 0.88);
+	--glass-drawer: rgba(9, 10, 13, 0.96);
+	--glass-border: rgba(244, 245, 247, 0.11);
+	--glass-border-hover: rgba(244, 245, 247, 0.23);
 
-	/* Typography */
-	--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-	--font-serif: Georgia, "Times New Roman", Times, serif;
-	--font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+	/* Typography (System serif display, self-hosted studio sans & technical mono) */
+	--font-display: ui-serif, Georgia, "Iowan Old Style", "Times New Roman", Times, serif;
+	--font-sans: 'DM Sans Variable', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	--font-serif: ui-serif, Georgia, "Iowan Old Style", "Times New Roman", Times, serif;
+	--font-mono: 'IBM Plex Mono', "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
 	/* utopia: 320–1240px, 16–18px base, 1.2–1.25 type ratios
 	   https://utopia.fyi/type/calculator/?c=320,16,1.2,1240,18,1.25,7,1

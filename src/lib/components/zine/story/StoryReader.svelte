@@ -72,7 +72,7 @@
 
 	let column: HTMLElement | undefined = $state();
 
-	const accent = $derived(artist.accentColor || '#05D9E8');
+	const accent = $derived(artist.accentColor || '#4BD1E8');
 	const readerStyle = $derived(
 		`--accent: ${accent}; --on-accent: ${textOn(accent)}; --story-heading-font: ${headingFontFor(artist.typePairing)};`
 	);

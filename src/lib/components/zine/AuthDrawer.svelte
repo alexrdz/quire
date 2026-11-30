@@ -88,7 +88,7 @@
 		border: 0;
 		border-radius: 12px;
 		background: #ffffff;
-		color: #090710;
+		color: var(--ink);
 		font-family: inherit;
 		font-size: var(--text-body);
 		font-weight: var(--weight-bold);

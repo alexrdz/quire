@@ -10,10 +10,10 @@
 		<Stack gap="xl">
 			<Grid min="xs" gap="xl">
 				<Stack gap="sm" class="site-footer-brand">
-					<span class="site-footer-wordmark">QUIRE.</span>
+					<span class="site-footer-wordmark">Quire</span>
 					<p class="site-footer-blurb">
-						Digital zines for touring artists and buskers. The intimacy of a live show, kept
-						in your pocket.
+						Show-night zines and verified ticket stubs for live music. Built for the room,
+						kept after the lights come up.
 					</p>
 				</Stack>
 

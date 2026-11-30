@@ -13,8 +13,8 @@
 <header class="app-topbar">
 	<Container width="lg" padding="none">
 		<Cluster justify="between" align="center" gap="md">
-			<Cluster as="a" href="/dashboard" align="center" gap="2xs" class="brand-identity-link">
-				<span class="font-mono brand-code">QUIRE</span>
+			<Cluster as="a" href="/dashboard" align="baseline" gap="2xs" class="brand-identity-link">
+				<span class="brand-code">Quire</span>
 				<span class="brand-sep"></span>
 				<span class="artist-nav-name">{artist.displayName}</span>
 			</Cluster>
@@ -69,31 +69,34 @@
 	}
 
 	.brand-code {
-		color: var(--highlight);
-		font-weight: var(--weight-heavy);
-		font-size: var(--text-small);
-		letter-spacing: var(--tracking-wide);
+		font-family: var(--font-display);
+		color: var(--paper);
+		font-weight: var(--weight-regular);
+		font-size: var(--text-heading-sm);
+		line-height: var(--leading-solid);
 	}
 
 	.brand-sep {
 		inline-size: 1px;
 		block-size: 1rem;
-		background: var(--glass-border);
+		background: var(--hairline-strong);
 	}
 
 	.artist-nav-name {
-		font-size: var(--text-body);
-		font-weight: var(--weight-heavy);
-		color: #ffffff;
-		letter-spacing: var(--tracking-snug);
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		font-weight: var(--weight-medium);
+		color: var(--ink-muted);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
 	}
 
 	:global(.app-nav-group) {
-		background: rgba(255, 255, 255, 0.04);
-		border: 1px solid var(--glass-border);
-		border-radius: 8px;
-		padding-block: var(--space-3xs);
-		padding-inline: var(--space-3xs);
+		background: var(--bg-void);
+		border: 1px solid var(--hairline);
+		border-radius: 4px;
+		padding-block: var(--space-4xs);
+		padding-inline: var(--space-4xs);
 	}
 
 	.app-nav-tab {
@@ -102,27 +105,29 @@
 		gap: var(--space-compact);
 		padding-block: var(--space-compact);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
+		border-radius: 2px;
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
-		color: #D4D2DF;
+		font-weight: var(--weight-medium);
+		color: var(--ink-muted);
 		text-decoration: none;
-		transition: background-color 0.15s ease, color 0.15s ease;
+		border: 1px solid transparent;
+		transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 	}
 
 	.app-nav-tab:visited {
-		color: #D4D2DF;
+		color: var(--ink-muted);
 	}
 
 	.app-nav-tab:hover {
-		color: #FFFFFF;
-		background: rgba(255, 255, 255, 0.08);
+		color: var(--paper);
+		background: rgba(244, 245, 247, 0.05);
 	}
 
 	.app-nav-tab.is-active {
-		background: rgba(1, 255, 195, 0.14);
+		background: var(--highlight-soft);
 		color: var(--highlight);
-		border: 1px solid rgba(1, 255, 195, 0.35);
+		border-color: var(--highlight-border);
 	}
 
 	.btn-nav-primary {
@@ -132,21 +137,24 @@
 		gap: var(--space-compact);
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-s);
-		border-radius: 8px;
-		background: var(--support);
-		color: #ffffff;
+		border-radius: 4px;
+		background: var(--paper);
+		color: var(--ink);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-bold);
+		font-weight: var(--weight-semibold);
 		text-decoration: none;
-		border: 1px solid rgba(255, 42, 109, 0.5);
-		box-shadow: 0 0 16px rgba(255, 42, 109, 0.3);
-		transition: transform 0.15s ease, box-shadow 0.15s ease;
+		border: 1px solid var(--paper);
+		transition: background-color 0.15s ease, border-color 0.15s ease;
+	}
+
+	.btn-nav-primary:visited {
+		color: var(--ink);
 	}
 
 	.btn-nav-primary:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 0 20px rgba(255, 42, 109, 0.5);
-		color: #ffffff;
+		background: var(--highlight);
+		border-color: var(--highlight);
+		color: var(--ink);
 	}
 
 	.btn-nav-ghost {
@@ -155,19 +163,19 @@
 		justify-content: center;
 		padding-block: var(--space-2xs);
 		padding-inline: var(--space-xs);
-		border-radius: 6px;
-		background: rgba(255, 255, 255, 0.04);
-		color: #a1a1aa;
+		border-radius: 4px;
+		background: transparent;
+		color: var(--ink-muted);
+		font-family: var(--font-mono);
 		font-size: var(--text-meta);
-		font-weight: var(--weight-semibold);
 		text-decoration: none;
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+		border: 1px solid var(--hairline);
+		cursor: pointer;
+		transition: border-color 0.15s ease, color 0.15s ease;
 	}
 
 	.btn-nav-ghost:hover {
-		background: rgba(255, 255, 255, 0.09);
-		color: #ffffff;
-		border-color: rgba(255, 255, 255, 0.16);
+		color: var(--paper);
+		border-color: var(--hairline-strong);
 	}
 </style>

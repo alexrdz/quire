@@ -7,8 +7,8 @@ describe('Landing +page.svelte', () => {
 		const res = render(Page);
 		expect(res.html).toBeDefined();
 		expect(res.html).toContain('Quire');
-		expect(res.html).toContain('Your Venmo QR collects tips.');
-		expect(res.html).toContain('Quire brings the people too.');
+		expect(res.html).toContain('Keep the night');
+		expect(res.html).toContain('Digital tickets vanish.');
 		expect(res.html).toContain('The Neon Velvet');
 	});
 });
